@@ -11,8 +11,16 @@ reranker:
 llm:
   dev: # development runs, KG candidate extraction
     backend: gemini
-    model: TBD # current Gemini Flash model available on the free tier
+    model: gemini-3.8-flash
     api_key_env: GEMINI_API_KEY
+    thinking_level: LOW
+    free_tier: true # set to false if billing is enabled for the key
+  ocr: # page image -> Markdown + LaTeX (vision); page images are sent to Google
+    backend: gemini
+    model: gemini-3.8-flash
+    api_key_env: GEMINI_API_KEY
+    thinking_level: LOW
+    free_tier: true # set to false if billing is enabled for the key
   final: # final benchmark runs (GPT or Claude)
     backend: TBD # openai | anthropic
     model: TBD
@@ -35,7 +43,11 @@ generation:
 # USD per million tokens, copied from the providers' pricing pages before any paid run.
 # Never guess: CostTracker refuses models that are missing here.
 # Example entry:  <model id>: { input: <usd>, output: <usd> }
-prices_usd_per_mtok: {}
+# Output prices include thinking tokens.
+prices_usd_per_mtok:
+  # https://aistudio.google.com/docs/pricing, read 2026-12-21. The current price is 0.75 / 3.75
+  # until 2026-12-31; the 2027 price is used here so that the budget check stays conservative.
+  gemini-3.8-flash: { input: 1.50, output: 7.50 }
 
 cache:
   enabled: true

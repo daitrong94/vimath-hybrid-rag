@@ -16,6 +16,17 @@ def _check_pages(pages: Sequence[int], n_pages: int) -> None:
         raise ValueError(f"pages out of range 1..{n_pages}: {bad}")
 
 
+def page_count(path: Path) -> int:
+    """Number of pages of a PDF."""
+    import pypdfium2 as pdfium
+
+    pdf = pdfium.PdfDocument(path)
+    try:
+        return len(pdf)
+    finally:
+        pdf.close()
+
+
 def extract_pages(src: Path, pages: Sequence[int], dst: Path, *, scale: float = 1.0) -> Path:
     """Write ``pages`` of ``src`` to a new PDF ``dst`` and return ``dst``.
 

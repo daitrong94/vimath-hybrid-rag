@@ -9,6 +9,7 @@ import unicodedata
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 
+_DATA_URI_RE = re.compile(r"data:image/[^)\"'\s]+")  # images inlined as base64 by MinerU
 _LETTER_RE = re.compile(r"[^\W\d_]")
 _DISPLAY_MATH_RE = re.compile(r"\$\$.+?\$\$", re.DOTALL)
 _INLINE_MATH_RE = re.compile(r"\$[^$\n]+\$")
@@ -34,7 +35,7 @@ def text_stats(text: str, watermark_patterns: Sequence[str] = ()) -> TextStats:
     Vietnamese page means the OCR dropped them. Watermark patterns are matched case-insensitively
     per line (``configs/corpus.yaml: normalize.strip_patterns``).
     """
-    text = unicodedata.normalize("NFC", text)
+    text = unicodedata.normalize("NFC", _DATA_URI_RE.sub("", text))
     letters = _LETTER_RE.findall(text)
     non_ascii = sum(1 for ch in letters if not ch.isascii())
     n_display = len(_DISPLAY_MATH_RE.findall(text))

@@ -1,6 +1,7 @@
 """Convert a PDF to Markdown with LaTeX formulas and ``<!-- page: N -->`` markers.
 
 Backends (``configs/corpus.yaml: ocr.backend``):
+- ``gemini``: vision LLM on rendered page images (:func:`convert_with_llm`), the chosen backend.
 - ``text_layer``: extract the PDF text layer with pypdfium2 (fast, CPU; formulas are usually lost).
 - ``marker`` / ``mineru``: run the OCR tool's command-line interface in a subprocess on Colab T4
   (extras ``ocr-marker`` / ``ocr-mineru``). Calling the CLI instead of importing the tool keeps
@@ -10,12 +11,19 @@ Each conversion writes ``{book_id}.md`` and ``{book_id}.manifest.json`` (tool, v
 time) under ``data/processed/md/`` so the corpus can be traced and rebuilt.
 """
 
+import json
 import re
+import time
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
-Backend = Literal["text_layer", "marker", "mineru"]
+from vimath_rag.generation.llm import LLMClient, LLMResponseError, LLMUnavailableError
+from vimath_rag.generation.prompts import OCR_PROMPT_VERSION
+from vimath_rag.ingest.pdf_pages import page_count, render_page_png
+from vimath_rag.ingest.vlm_ocr import ocr_page
+
+Backend = Literal["gemini", "text_layer", "marker", "mineru"]
 
 # Marker --paginate_output puts a line "{N}" + 48 dashes before each page (N = 0-based page id).
 # Braces are optional here so that both renderings of the README format are accepted.
@@ -60,3 +68,67 @@ def convert_pdf(
     in the manifest.
     """
     raise NotImplementedError("TODO(M1): convert_pdf")
+
+
+def convert_with_llm(
+    pdf_path: Path,
+    book_id: str,
+    out_dir: Path,
+    pages_dir: Path,
+    client: LLMClient,
+    *,
+    max_tokens: int,
+    max_consecutive_failures: int = 3,
+) -> dict[str, Any]:
+    """OCR every page with a vision LLM; write ``{book_id}.md`` + manifest and return the manifest.
+
+    Finished pages come from the client's cache, so a rerun only sends the missing ones. Failed
+    pages are listed in the manifest and left out of the Markdown; after
+    ``max_consecutive_failures`` API failures (e.g. daily quota used up) the rest is skipped.
+    """
+    n_pages = page_count(pdf_path)
+    parts: list[str] = []
+    failed: dict[int, str] = {}
+    consecutive = tokens_in = tokens_out = 0
+    for page in range(1, n_pages + 1):
+        if consecutive >= max_consecutive_failures:
+            failed[page] = "skipped"
+            continue
+        image = pages_dir / book_id / f"p{page:03d}.png"
+        if not image.exists():
+            render_page_png(pdf_path, page, image)
+        try:
+            response = ocr_page(image, client, max_tokens=max_tokens)
+        except LLMResponseError as exc:
+            failed[page] = exc.reason
+            print(f"  page {page}/{n_pages}: no text ({exc.reason})", flush=True)
+            continue
+        except LLMUnavailableError as exc:
+            consecutive += 1
+            failed[page] = str(exc)[:300]
+            print(f"  page {page}/{n_pages}: API error {str(exc)[:200]}", flush=True)
+            continue
+        consecutive = 0
+        tokens_in += response.input_tokens
+        tokens_out += response.output_tokens
+        parts.append(f"<!-- page: {page} -->\n\n{response.text}")
+        source = "cache" if response.cached else f"{response.latency_ms / 1000:.0f} s"
+        print(f"  page {page}/{n_pages}: {len(response.text)} chars ({source})", flush=True)
+    manifest = {
+        "book_id": book_id,
+        "source_file": pdf_path.name,
+        "tool": f"{client.backend}:{client.model}",
+        "prompt_version": OCR_PROMPT_VERSION,
+        "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "n_pages": n_pages,
+        "complete": not failed,
+        "failed_pages": failed,
+        "input_tokens": tokens_in,
+        "output_tokens": tokens_out,
+    }
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / f"{book_id}.md").write_text("\n\n".join(parts) + "\n", encoding="utf-8")
+    (out_dir / f"{book_id}.manifest.json").write_text(
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+    )
+    return manifest

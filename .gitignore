@@ -7,6 +7,9 @@ data/processed/*
 !data/processed/.gitkeep
 # Per-question run outputs contain retrieved textbook text and generated answers
 results/runs/
+# OCR spike results unzipped in the wrong place (they belong in data/processed/)
+ocr_spike*
+!scripts/ocr_spike.py
 # Textbook PDFs anywhere in the tree (report PDFs may live under docs/)
 *.pdf
 !docs/**/*.pdf

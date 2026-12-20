@@ -7,8 +7,12 @@ Examples:
 """
 
 import argparse
+from typing import Any
 
 from vimath_rag.config import load_config, resolve_path
+from vimath_rag.eval.tracking import CostTracker
+from vimath_rag.generation.llm import get_llm_client
+from vimath_rag.ingest.convert import convert_with_llm
 
 STAGES = ("probe", "convert", "chunk", "all")
 
@@ -19,9 +23,40 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--stage", choices=STAGES, default="all")
     parser.add_argument("--books", nargs="+", metavar="BOOK_ID", help="subset, e.g. g8v1 g8v2")
     parser.add_argument(
-        "--backend", choices=["text_layer", "marker", "mineru"], help="override ocr.backend"
+        "--backend",
+        choices=["gemini", "text_layer", "marker", "mineru"],
+        help="override ocr.backend",
     )
     return parser.parse_args(argv)
+
+
+def convert(cfg: dict[str, Any], books: list[dict[str, Any]]) -> None:
+    """OCR ``books`` with the vision LLM; needs the ``ingest`` and ``llm`` extras."""
+    models = load_config("models")
+    tracker = CostTracker.from_config(models, load_config("eval"))
+    spec = cfg["ocr"]["gemini"]
+    client = get_llm_client(spec["llm"], models, tracker=tracker)
+    incomplete = []
+    for book in books:
+        pdf = resolve_path(cfg["paths"]["raw_dir"]) / book["file"]
+        if not pdf.exists():
+            continue
+        print(f"convert {book['book_id']} with {client.model}", flush=True)
+        manifest = convert_with_llm(
+            pdf,
+            book["book_id"],
+            resolve_path(cfg["paths"]["markdown_dir"]),
+            resolve_path(cfg["ocr"]["pages_dir"]),
+            client,
+            max_tokens=spec["max_tokens"],
+            max_consecutive_failures=spec["max_consecutive_failures"],
+        )
+        n_failed = len(manifest["failed_pages"])
+        print(f"  done: {manifest['n_pages'] - n_failed}/{manifest['n_pages']} pages")
+        if n_failed:
+            incomplete.append(book["book_id"])
+    if incomplete:
+        raise SystemExit(f"incomplete: {incomplete}; rerun the same command to resume")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -34,6 +69,9 @@ def main(argv: list[str] | None = None) -> None:
     for book in books:
         status = "found" if (raw_dir / book["file"]).exists() else "missing"
         print(f"  {book['book_id']}: {raw_dir / book['file']} ({status})")
+    if args.stage == "convert" and backend == "gemini":
+        convert(cfg, books)
+        return
     # TODO(M1): probe   -> vimath_rag.ingest.probe.probe_pdf  -> data/processed/probe/{book_id}.json
     #           convert -> vimath_rag.ingest.convert.convert_pdf (+ manifest.json)
     #           chunk   -> vimath_rag.ingest.normalize + chunker.chunk_markdown -> chunks.jsonl

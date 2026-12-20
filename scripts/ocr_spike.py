@@ -28,9 +28,13 @@ from pathlib import Path
 from typing import Any
 
 from vimath_rag.config import load_config, resolve_path
+from vimath_rag.eval.tracking import CostTracker
+from vimath_rag.generation.llm import LLMResponseError, get_llm_client
+from vimath_rag.generation.prompts import OCR_PROMPT_VERSION
 from vimath_rag.ingest.convert import split_paginated_markdown
 from vimath_rag.ingest.pdf_pages import extract_pages, render_page_png
 from vimath_rag.ingest.quality import text_stats
+from vimath_rag.ingest.vlm_ocr import ocr_page
 
 SCORE_COLUMNS = ["diacritics_0_2", "latex_0_2", "structure_0_2", "tables_0_2", "notes"]
 
@@ -98,14 +102,61 @@ def _package_version(package: str | None) -> str | None:
         return None
 
 
+def _run_llm(sp: Spike, name: str, spec: dict[str, Any]) -> None:
+    """OCR the preview PNGs with a vision LLM, writing Marker-style paginated Markdown."""
+    tracker = CostTracker.from_config(load_config("models"), load_config("eval"))
+    client = get_llm_client(spec["llm"], load_config("models"), tracker=tracker)
+    out = sp.run_dir(name, 1)
+    out.mkdir(parents=True, exist_ok=True)
+    parts, failed, tokens_in, tokens_out = [], {}, 0, 0
+    start = time.perf_counter()
+    for i, page in enumerate(sp.pages):
+        text = ""
+        try:
+            response = ocr_page(sp.preview_png(page), client, max_tokens=spec["max_tokens"])
+            text = response.text
+            tokens_in += response.input_tokens
+            tokens_out += response.output_tokens
+            print(
+                f"  page {page}: {response.output_tokens} tokens, "
+                f"{response.latency_ms / 1000:.1f} s, cached={response.cached}",
+                flush=True,
+            )
+        except LLMResponseError as exc:
+            failed[page] = exc.reason
+            print(f"  page {page}: FAILED {exc.reason}", flush=True)
+        parts.append(f"{{{i}}}{'-' * 48}\n\n{text}")
+    seconds = time.perf_counter() - start
+    (out / "output.md").write_text("\n\n".join(parts) + "\n", encoding="utf-8")
+    record = {
+        "variant": name,
+        "scale": 1.0,
+        "model": client.model,
+        "prompt_version": OCR_PROMPT_VERSION,
+        "n_pages": len(sp.pages),
+        "returncode": 1 if failed else 0,
+        "failed_pages": failed,
+        "input_tokens": tokens_in,
+        "output_tokens": tokens_out,
+        "list_price_usd": round(tracker.run_usd, 4),
+        "seconds": round(seconds, 1),
+        "seconds_per_page": round(seconds / len(sp.pages), 2),
+    }
+    (out / "run.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    print(f"  -> {record}")
+
+
 def run(sp: Spike, variants: list[str] | None) -> None:
-    all_variants: dict[str, dict[str, str]] = sp.spike["variants"]
+    all_variants: dict[str, dict[str, Any]] = sp.spike["variants"]
     unknown = set(variants or []) - all_variants.keys()
     if unknown:
         raise SystemExit(f"unknown variants {sorted(unknown)}; known: {sorted(all_variants)}")
     env = _tool_env(sp.spike.get("env", {}))
     for name in variants or list(all_variants):
         spec = all_variants[name]
+        if "llm" in spec:
+            _run_llm(sp, name, spec)
+            continue
         exe = shlex.split(spec["command"])[0]
         if shutil.which(exe, path=env["PATH"]) is None:
             print(f"skip {name}: {exe!r} is not installed in this environment")

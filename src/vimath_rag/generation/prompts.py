@@ -52,6 +52,25 @@ Câu hỏi: {question}
 
 USER_CLOSED_BOOK = "Câu hỏi: {question}\n"
 
+OCR_PROMPT_VERSION = "ocr-v1"
+
+OCR_PAGE = """\
+Transcribe this page of a Vietnamese grade 6-9 math textbook into Markdown.
+
+Rules:
+1. Copy the Vietnamese text exactly, with every diacritic. Do not translate, summarize, correct, solve or complete anything.
+2. Write all math as LaTeX: $...$ inline, $$...$$ for displayed formulas. Keep exponents, fractions and the decimal comma ($3{,}5$).
+3. Chapter title: "# CHƯƠNG II. <title>". Lesson title (number in a round badge): "# BÀI 8. <title>". "LUYỆN TẬP CHUNG" and "BÀI TẬP CUỐI CHƯƠNG ..." also use "#". Numbered sections: "## 1. <title>".
+4. Start each labelled block on its own line with its label in bold: **Ví dụ 1**, **Luyện tập 2**, **Vận dụng**, **HĐ1**, **Chú ý**, **Nhận xét**, **Giải**, **1.23**. For a question marked only by a "?" icon write **Câu hỏi**.
+5. Put the content of a coloured knowledge box in a blockquote (">").
+6. Tables become Markdown tables. The "KHÁI NIỆM, THUẬT NGỮ" and "KIẾN THỨC, KĨ NĂNG" boxes become "**KHÁI NIỆM, THUẬT NGỮ**" and "**KIẾN THỨC, KĨ NĂNG**", each followed by a bullet list.
+7. Replace each figure with "[Hình: <caption or a few words>]" and keep labels that the text refers to.
+8. Read two-column pages column by column. Skip the page number and the faint watermark "KẾT NỐI TRI THỨC VỚI CUỘC SỐNG".
+9. Write [?] for anything you cannot read.
+
+Output only the Markdown, without a code fence.
+"""
+
 CONTEXT_ITEM = "[{n}] ({citation})\n{text}"
 
 

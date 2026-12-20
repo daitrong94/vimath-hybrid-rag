@@ -30,12 +30,21 @@ probe:
   max_image_area_ratio: 0.6 # higher -> likely scanned
 
 ocr:
-  backend: marker # text_layer | marker | mineru - TBD after the OCR spike
+  # gemini | text_layer | marker | mineru. Chosen by the spike on 11 pages of g6v1 (docs/DATA.md,
+  # section 3.2): Marker fast breaks exponents, MinerU basic drops Vietnamese letters.
+  backend: gemini
+  pages_dir: data/processed/pages # rendered page images sent to the vision LLM
+  gemini:
+    llm: ocr # key under `llm` in configs/models.yaml
+    max_tokens: 8000
+    max_consecutive_failures: 3 # then stop; a rerun resumes from the LLM cache
   ocr_all_pages: true # g6v1 has no text layer at all; formulas in text-layer PDFs are often broken too
   page_markers: true # insert "<!-- page: N -->" so chunks keep page metadata
   # Command templates: {pdf}, {out} (output dir), {stem} (pdf file name without suffix).
   # Syntax taken from the marker-pdf 2.2.0 / mineru 4.2.3 READMEs; confirm with --help on Colab.
-  # Never add marker --use_llm or mineru --remote: both send textbook pages to third-party services.
+  # Do not add marker --use_llm or mineru --remote (they send pages to third parties outside our
+  # cache and budget control). The `gemini` backend also sends page images to Google; approved by
+  # the project owner on 2026-12-21.
   marker:
     extra: ocr-marker # pip install -e ".[ingest,ocr-marker]" (Colab)
     # --mode fast: in-process ONNX OCR. GPU modes (balanced/vllm) need vLLM in Docker, which
@@ -65,7 +74,10 @@ ocr_spike:
     mineru_basic:
       package: mineru
       command: mineru-kit parse {pdf} -o {out}/{stem}.md --tier basic
-    mineru_standard: # may run out of memory on Colab free
+    gemini_flash: # vision LLM on the preview PNGs; runs on the laptop, needs the `llm` extra
+      llm: ocr # key under `llm` in configs/models.yaml
+      max_tokens: 8000
+    mineru_standard: # far too slow on Colab free: 65 of 260 blocks after 20 minutes
       package: mineru
       command: mineru-kit parse {pdf} -o {out}/{stem}.md --tier standard
 

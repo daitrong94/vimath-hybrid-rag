@@ -43,3 +43,8 @@ def test_split_paginated_markdown_keeps_head_and_handles_plain_text() -> None:
     md = f"tiêu đề\n\n{{0}}{SEP}\n\nnội dung"
     assert split_paginated_markdown(md) == [(-1, "tiêu đề"), (0, "nội dung")]
     assert split_paginated_markdown("không có dấu phân trang") == []
+
+
+def test_text_stats_ignores_inlined_base64_images() -> None:
+    text = "số\n\n![](data:image/png;base64,AAAABBBBCCCC)\n"
+    assert text_stats(text).n_letters == 2

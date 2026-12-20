@@ -34,7 +34,7 @@ repos:
         name: forbid textbook-derived data (copyright, docs/DATA.md)
         entry: textbook PDFs, OCR output, chunks, indexes and raw run outputs must stay local
         language: fail
-        files: ^(data/raw|data/processed|results/runs)/
+        files: ^(data/raw/|data/processed/|results/runs/|ocr_spike)
         exclude: \.gitkeep$
       - id: forbid-pdf
         name: forbid PDF files outside docs/
