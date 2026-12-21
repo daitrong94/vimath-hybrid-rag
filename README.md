@@ -8,7 +8,7 @@
 
 > **English summary.** A retrieval-augmented generation (RAG) module for a Vietnamese secondary-school (grades 6–9) math tutor. It retrieves definitions, theorems, formulas and worked examples from the official *Kết nối tri thức* textbooks with BM25, dense embeddings (bge-m3) and a curriculum knowledge graph, fuses them with Reciprocal Rank Fusion and an optional cross-encoder reranker, filters by the student's grade, and grounds LLM answers and hints in cited textbook passages. The project benchmarks Sparse vs. Dense vs. Graph vs. Hybrid retrieval on a hand-labelled golden set of 96 questions.
 
-> 🚧 **Trạng thái:** đã OCR và tách chunk 8 tập Toán 6–9, có BM25 và lệnh đánh giá truy hồi. Dense, Graph, Hybrid và phần sinh câu trả lời đang làm; **chưa có kết quả thực nghiệm**. Tiến độ: [docs/ROADMAP.md](docs/ROADMAP.md).
+> 🚧 **Trạng thái:** đã OCR và tách chunk 8 tập Toán 6–9, có BM25 và lệnh đánh giá truy hồi. Dense đã viết xong code, chưa chạy với bge-m3 trên corpus. Graph, Hybrid và phần sinh câu trả lời đang làm; **chưa có kết quả thực nghiệm**. Tiến độ: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Động lực
 
@@ -44,7 +44,7 @@ Yêu cầu: [uv](https://docs.astral.sh/uv/) và Python 3.12 (uv tự tải nế
 git clone https://github.com/daitrong94/vimath-hybrid-rag.git
 cd vimath-hybrid-rag
 uv sync                                                      # core + dev (không cần torch)
-uv sync --extra ingest --extra ml --extra llm --extra demo   # môi trường đầy đủ trên laptop
+uv sync --extra ingest --extra llm --extra demo              # laptop (Dense và rerank chạy trên Colab, extra `ml`)
 cp .env.example .env                                         # điền API key
 uv run pre-commit install                                    # hook chặn commit dữ liệu SGK
 
@@ -57,6 +57,7 @@ uv run python scripts/build_corpus.py --stage chunk --books g6v1
 # 4. Chỉ mục và đồ thị kiến thức
 uv run python scripts/build_index.py --retriever bm25
 uv run python scripts/search.py "số nguyên tố là gì" --grade 6   # tìm thử
+#    Dense (bge-m3 + FAISS): notebooks/colab_dense.ipynb trên Colab T4
 uv run python scripts/build_kg.py
 
 # 5. Đánh giá
@@ -66,7 +67,7 @@ uv run python scripts/run_eval.py --methods bm25 dense graph hybrid hybrid_reran
 uv run python app/gradio_app.py
 ```
 
-**Chạy được không cần sách:** `uv run pytest`; `uv run python scripts/build_kg.py --validate data/kg/example_graph.json`; `uv run python scripts/run_eval.py --golden data/golden_set/examples.jsonl --split all --check`. Dense, Graph, Hybrid, sinh câu trả lời và demo còn ở dạng `TODO` theo lộ trình.
+**Chạy được không cần sách:** `uv run pytest`; `uv run python scripts/build_kg.py --validate data/kg/example_graph.json`; `uv run python scripts/run_eval.py --golden data/golden_set/examples.jsonl --split all --check`. Graph, Hybrid, sinh câu trả lời và demo còn ở dạng `TODO` theo lộ trình.
 
 ### Python API
 

@@ -31,7 +31,8 @@ Kế hoạch ban đầu (hạn 03/01/2027, golden set 160 câu) bị trễ kho�
 
 ### 28/12 – 03/01: MVR ⭐ → M2, M3
 
-- [ ] Dense (bge-m3 + FAISS): encode corpus, retrieve + test
+- [x] Dense (bge-m3 + FAISS): code, test, [notebook Colab](../notebooks/colab_dense.ipynb)
+- [ ] Chạy notebook: mã hóa corpus, xem thử kết quả tìm
 - [ ] **M2:** bảng BM25 vs. Dense đầu tiên từ dữ liệu thật
 - [ ] Hoàn thành golden set 96 câu, kiểm tra chất lượng, **đóng băng `golden_v1`**
 - [ ] KG: nút bài/chương từ mục lục, khái niệm từ khung "KHÁI NIỆM, THUẬT NGỮ"; LLM gợi ý quan hệ → hiệu đính

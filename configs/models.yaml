@@ -2,7 +2,8 @@
 
 embedding:
   name: BAAI/bge-m3
-  device: cpu # cpu on the laptop; cuda on Colab
+  revision: 5617a9f61b028005a4858fdac845db406aefb181 # Hugging Face commit, for reproducibility
+  device: auto # GPU if there is one (dense retrieval runs on Colab), else CPU
 
 reranker:
   name: BAAI/bge-reranker-v2-m3

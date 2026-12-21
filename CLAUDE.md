@@ -7,7 +7,7 @@ Context for AI coding sessions on **vimath-hybrid-rag**. Detailed docs (Vietname
 - Hybrid RAG over the *Kết nối tri thức* Toán 6-9 textbooks (8 PDFs) + a curriculum knowledge graph. Retrieved chunks ground LLM explanations/hints with citations ("SGK Toán 8, Bài X"); never use knowledge above the student's grade.
 - Main result: one table comparing BM25 / Dense (bge-m3) / Graph / Hybrid (RRF) / Hybrid+Rerank on a 96-question golden set (32 dev / 64 test): Recall@k, MRR, nDCG@k, faithfulness, answer relevance, latency, cost.
 - Deadline 2027-01-16. MVR checkpoint (BM25 + Dense + eval end-to-end): 2026-12-30. Plan: `docs/ROADMAP.md`.
-- Compute: laptop CPU (Windows); Colab T4 for GPU work. LLM API budget ≤ 10 USD in total.
+- Compute: laptop CPU (Windows), without torch/faiss; everything that needs the `ml` extra (dense, rerank) runs on Colab T4 (`notebooks/colab_dense.ipynb`). LLM API budget ≤ 10 USD in total.
 
 ## Hard rules
 1. **Copyright**: never commit textbook PDFs, OCR/Markdown output, chunk text, indexes, or outputs containing retrieved text. They live in `data/raw/`, `data/processed/`, `results/runs/` (git-ignored; pre-commit and CI block them). Commit only code, configs, golden-set questions + chunk ids, KG structure, synthetic examples and aggregated metrics.
@@ -36,13 +36,13 @@ Context for AI coding sessions on **vimath-hybrid-rag**. Detailed docs (Vietname
 ## Commands
 ```bash
 uv sync                                                     # core + dev
-uv sync --extra ingest --extra ml --extra llm --extra demo  # full laptop env
+uv sync --extra ingest --extra llm --extra demo             # laptop env (`ml` is for Colab)
 uv run ruff check . && uv run ruff format --check .
 uv run pytest
 uv run pre-commit install                                   # once per clone
 uv run python scripts/build_corpus.py --stage convert|chunk --books g6v1 [--max-usd 0.5]
 uv run python scripts/search.py "số nguyên tố là gì" --grade 6   # find chunk ids
-uv run python scripts/build_index.py --retriever bm25|dense|all
+uv run python scripts/build_index.py --retriever bm25   # dense|all on Colab
 uv run python scripts/build_kg.py --validate data/kg/example_graph.json
 uv run python scripts/run_eval.py --methods bm25 dense --split dev
 uv run python app/gradio_app.py

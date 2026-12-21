@@ -115,9 +115,11 @@ Lược đồ đầy đủ: [`src/vimath_rag/schemas.py`](../src/vimath_rag/sche
 
 ### 5.2 Dense
 
-- `BAAI/bge-m3` qua sentence-transformers; vector chuẩn hóa L2; FAISS `IndexFlatIP` (tìm kiếm chính xác, vì corpus nhỏ; quy mô thực tế `TBD` sau khi chunk).
+- `BAAI/bge-m3` qua sentence-transformers; vector chuẩn hóa L2; FAISS `IndexFlatIP` (tìm kiếm chính xác, vì corpus nhỏ: 4.247 chunk).
 - bge-m3 không cần tiền tố chỉ dẫn (instruction) cho câu truy vấn.
-- Truy vấn chạy trên CPU laptop; nếu encode toàn bộ corpus trên CPU quá chậm thì encode trên Colab rồi chép chỉ mục về.
+- Văn bản mã hóa: tên bài và mục (`context_fields`) rồi đến nội dung chunk, giống BM25; tối đa 512 token, `build_index.py` in số chunk dài hơn.
+- Lọc theo lớp ngay trong FAISS (`IDSelectorBatch`), trước khi cắt top-k.
+- Mã hóa, truy vấn và đánh giá chạy trên Colab ([`colab_dense.ipynb`](../notebooks/colab_dense.ipynb)), laptop không cần cài torch. Chỉ mục lưu trên Drive cá nhân; khi sửa corpus, chỉ những chunk đổi nội dung được mã hóa lại.
 
 ### 5.3 Graph (đồ thị kiến thức chương trình)
 
@@ -161,8 +163,8 @@ Lược đồ đầy đủ: [`src/vimath_rag/schemas.py`](../src/vimath_rag/sche
 
 | Môi trường | Dùng cho | Cài đặt |
 |---|---|---|
-| Laptop (CPU, Windows) | probe, chunk, BM25, truy vấn dense, KG, đánh giá, demo | `uv sync --extra ingest --extra ml --extra llm --extra demo` |
-| Google Colab (T4) | OCR (Marker/MinerU); encode corpus nếu cần; fine-tune embedding (tùy chọn) | `pip install -e ".[ingest,ocr-marker]"` hoặc `".[ingest,ocr-mineru]"` |
+| Laptop (CPU, Windows) | probe, chunk, BM25, KG, đánh giá phần không cần mô hình, demo | `uv sync --extra ingest --extra llm --extra demo` |
+| Google Colab (T4) | Dense (mã hóa, truy vấn, đánh giá), rerank; OCR (Marker/MinerU); fine-tune embedding (tùy chọn) | `pip install -e ".[ml]"`; OCR: `pip install -e ".[ingest,ocr-marker]"` hoặc `".[ingest,ocr-mineru]"` |
 | GitHub Actions | ruff + pytest + kiểm tra không commit dữ liệu SGK | `uv sync --locked` (core + dev) |
 
 Hai extra `ocr-*` xung đột phiên bản với extra `llm` (marker-pdf và mineru yêu cầu SDK OpenAI/Anthropic/Gemini cũ hơn), nên được khai báo `conflicts` trong `pyproject.toml` và cài trong môi trường riêng.

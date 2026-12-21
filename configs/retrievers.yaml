@@ -21,8 +21,7 @@ bm25:
 
 dense:
   model: embedding # key in configs/models.yaml
-  index: flat_ip # exact inner-product search on L2-normalized vectors
-  normalize: true
+  normalize: true # FAISS IndexFlatIP on L2-normalized vectors = exact cosine search
   batch_size: 16
   max_seq_length: 512
 

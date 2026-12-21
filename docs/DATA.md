@@ -233,7 +233,7 @@ Ví dụ:
 
 1. **Chọn ô cần lấp** (lớp × loại) để giữ cân bằng, rồi chọn một bài trong lớp đó.
 2. **Viết câu hỏi bằng lời của học sinh.** Không chép câu chữ SGK: vừa vì bản quyền, vừa để tránh thiên lệch từ vựng có lợi cho BM25. Đa dạng cách hỏi: văn nói, viết tắt (ƯCLN), ký hiệu viết bằng chữ ("x bình phương") hoặc kiểu gõ máy ("x^2"). Viết có dấu; biến thể không dấu được sinh tự động.
-3. **Tìm chunk gold bằng nhiều cách** (tìm bằng `scripts/search.py`, đọc cả bài với `--unit`, sau này thêm dense) để không thiên vị một phương pháp. Ghi `gold_chunk_ids` (đủ để trả lời) và `supporting_chunk_ids` (có ích).
+3. **Tìm chunk gold bằng nhiều cách** (tìm bằng `scripts/search.py`, đọc cả bài với `--unit`, tìm bằng Dense trong `notebooks/colab_dense.ipynb`) để không thiên vị một phương pháp. Ghi `gold_chunk_ids` (đủ để trả lời) và `supporting_chunk_ids` (có ích).
 4. **Đặt `grade`** là lớp của học sinh hỏi. Với câu `prerequisite`, chunk gold có thể thuộc lớp thấp hơn.
 5. **Câu `prerequisite`:** ghi `gold_concept_ids` theo KG. Chunk gold là định nghĩa/định lí của các khái niệm tiên quyết **trực tiếp** (1 bước), không liệt kê cả chuỗi; khái niệm xa hơn đưa vào `supporting_chunk_ids` nếu thật sự có ích.
 6. **`reference_answer`** (khuyến khích với `definition` và `formula`): 1–2 câu tự viết.
