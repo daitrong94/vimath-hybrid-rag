@@ -96,28 +96,32 @@ Ngưỡng ban đầu trong `configs/corpus.yaml: probe` chỉ là phỏng đoán
 
 `uv run --extra ingest --extra llm python scripts/build_corpus.py --stage convert --books g6v1 --max-usd 0.5`
 
-- PDF chỉ là ảnh nên phải OCR toàn bộ. Mỗi trang được gửi tới `gpt-6-luna` qua API OpenAI (`configs/corpus.yaml: ocr.vlm`, prompt `ocr-v1`), 8 trang cùng lúc, có cache và giới hạn chi phí. Chạy lại chỉ gửi các trang còn thiếu.
+- PDF chỉ là ảnh nên phải OCR toàn bộ. Mỗi trang được gửi tới `gpt-6-luna` qua API OpenAI (`configs/corpus.yaml: ocr.vlm`, prompt `ocr-v2`), nhiều trang cùng lúc, có cache và giới hạn chi phí. Chạy lại chỉ gửi các trang còn thiếu.
 - **Cách chọn:** so sánh Marker, MinerU, Gemini 3.8 Flash và 4 model OpenAI trên các trang mẫu, xem [kết quả so sánh](../results/tables/ocr_comparison_g6v1.md). Marker `fast` hỏng số mũ, MinerU `basic` mất chữ có dấu, Gemini miễn phí chỉ cho 20 lượt mỗi ngày.
 - Đầu ra: `data/processed/md/{book_id}.md` có mốc `<!-- page: N -->`, kèm `{book_id}.manifest.json` (model, prompt, thời gian, token từng trang, trang lỗi). Chi phí mỗi lần chạy ghi vào `results/tables/ocr_runs.csv`.
-- **Hạn chế đã biết:** model có thể ghi sai hoặc thêm số bài, số chương (6 trang ở `g6v1`), nên ranh giới chương/bài phải lấy từ mục lục. Mô tả hình `[Hình: …]` do model viết, không phải nội dung SGK.
+- **Hạn chế đã biết:** model đôi khi đọc sai từ hoặc nhầm dấu chia hết `⋮` với dấu chia `:`, nên mỗi cuốn cần một file sửa lỗi (mục 3.3).
 - **Bên thứ ba:** ảnh trang được gửi tới nhà cung cấp mô hình (Google: 20 trang ở gói miễn phí; OpenAI: cả `g6v1`), do người thực hiện quyết định ngày 21/12/2026. Theo tài liệu của OpenAI, dữ liệu API mặc định không dùng để huấn luyện; request đặt `store=False`. Trang bản quyền của sách (PDF tr. 125) ghi không được sao chép, lưu trữ khi chưa có văn bản cho phép của NXB, nên cần nêu rõ cách dùng dữ liệu này với giảng viên và trong báo cáo.
 
-### 3.3 Normalize
+### 3.3 Sửa lỗi và chuẩn hóa
 
-- Unicode NFC; bỏ ký tự vô hình (zero-width space, soft hyphen).
-- Thống nhất kiểu đặt dấu thanh (ví dụ `hoà` / `hòa`) trong **khóa tìm kiếm**; văn bản hiển thị giữ nguyên.
-- Biến thể i/y (`lí`/`lý`, `kĩ`/`kỹ`): chỉ gộp trong khóa tìm kiếm (ablation A2).
-- LaTeX: `\dfrac`, `\tfrac` → `\frac`; bỏ `\left`/`\right`; chuẩn hóa khoảng trắng.
-- Giữ dấu phẩy thập phân (`3,5`), không đổi sang dấu chấm.
-- Bỏ header, footer, số trang lặp lại (mẫu regex trong config, xác định khi có PDF).
+`uv run python scripts/build_corpus.py --stage chunk --books g6v1` lần lượt:
+
+1. Unicode NFC, bỏ ký tự vô hình.
+2. Áp dụng các chỗ sửa OCR trong `configs/ocr_corrections/{book_id}.yaml`. Mỗi mục đã đối chiếu với ảnh trang; script dừng nếu chuỗi cần sửa không còn khớp (ví dụ sau khi OCR lại).
+3. LaTeX: `\dfrac`, `\tfrac` → `\frac`; bỏ `\left`/`\right`; `{,}` → `,`; khoảng trắng hàng nghìn thống nhất là `\,`. Giữ dấu phẩy thập phân.
+4. Bỏ dòng watermark.
+
+Kiểu đặt dấu thanh (`luỹ`/`lũy`), biến thể i/y và viết công thức thành chữ chỉ áp dụng cho **khóa tìm kiếm** (tuần BM25), văn bản hiển thị giữ nguyên.
 
 ### 3.4 Chunk
 
-- Phân cấp: Chương → đơn vị (Bài, hoặc đơn vị không phải bài: Luyện tập chung, Bài tập cuối chương, Hoạt động thực hành trải nghiệm) → mục → khối.
-- Mỗi khối có kiểu là một chunk: định nghĩa, định lí/tính chất, công thức, ví dụ (kèm lời giải), bài tập. Phần giải thích dài được tách theo đoạn (`max_chars`); khối quá ngắn (`min_chars`) được gộp vào khối trước trong cùng đơn vị.
-- Không tách giữa công thức hiển thị (`$$...$$`), không tách ví dụ khỏi lời giải.
-- Dấu hiệu nhận dạng (cần xác nhận trên PDF thật): tiêu đề "CHƯƠNG …", "Bài …"; khung "Định nghĩa", "Định lí", "Tính chất"; "Ví dụ …", "Luyện tập …", "Vận dụng", "HĐ…", "Bài tập"; số bài tập dạng `2.15`.
-- Đầu ra: `data/processed/chunks/chunks.jsonl` và `chunks.meta.json` (`corpus_version`, hash cấu hình, thống kê; thống kê chỉ ghi khi đã chạy).
+- **Chương và bài lấy từ mục lục** (`toc_pages` trong config, `ingest/toc.py`), không lấy từ tiêu đề trang. Script dừng nếu số bài không liên tục hoặc chương sai thứ tự. Bỏ bảng tra cứu, bảng giải thích thuật ngữ và trang xuất bản.
+- Trong mỗi bài, nhãn in đậm ("Ví dụ 1", "HĐ2", "3.14") và khung màu quyết định ranh giới. Mỗi định nghĩa, định lí, ví dụ (kèm lời giải), bài tập là một chunk; các đoạn giải thích liền nhau trong cùng mục được gộp tới `max_chars`.
+- Khung kiến thức không có nhãn được phân loại bằng mẫu câu (`box_markers`): công thức, quy tắc/tính chất (`theorem`), định nghĩa; còn lại là `explanation`. Đây là quy tắc heuristic, có thể phân loại chưa đúng một số khung.
+- Bong bóng lời thoại được giữ trong chunk mà nó đi kèm, mở đầu bằng "Ghi chú:".
+- Đầu ra: `data/processed/chunks/{book_id}.jsonl` và `chunks.jsonl` (gộp mọi cuốn).
+
+**`g6v1` (corpus v1, chạy 21/12/2026):** 40 đơn vị trong mục lục, 660 chunk: 364 bài tập, 151 giải thích, 71 ví dụ, 27 định lí/quy tắc, 23 định nghĩa, 22 phần mở đầu bài (`other`), 2 công thức. Đủ 233 bài tập có số.
 
 ## 4. Lược đồ chunk
 
@@ -170,7 +174,7 @@ Ví dụ (giá trị minh họa, văn bản tổng hợp, không trích SGK):
 | `c{nn}-ltc{m}` | Luyện tập chung thứ m của chương nn | `g6-c02-ltc1` |
 | `c{nn}-btcc` | Bài tập cuối chương nn | `g7-c03-btcc` |
 | `c{nn}-intro` | Phần mở đầu chương (nếu có nội dung) | `g9-c01-intro` |
-| `tn{m}` | Hoạt động thực hành trải nghiệm thứ m | `g6-tn1` |
+| `v{t}-tn{m}` | Hoạt động thực hành trải nghiệm thứ m của tập t | `g6-v1-tn1` |
 
 `chunk_id = {unit_id}-{type}-{nn}`, với `nn` là thứ tự (2–3 chữ số) **trong cùng đơn vị và cùng loại**, theo thứ tự đọc. Ví dụ: `g8-b12-theorem-01`, `g6-c02-ltc1-exercise-03`.
 

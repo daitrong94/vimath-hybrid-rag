@@ -52,21 +52,25 @@ Câu hỏi: {question}
 
 USER_CLOSED_BOOK = "Câu hỏi: {question}\n"
 
-OCR_PROMPT_VERSION = "ocr-v1"
+OCR_PROMPT_VERSION = "ocr-v2"
 
+# v2: no concrete chapter/lesson numbers in the rules (v1's examples leaked into the output),
+# explicit divisibility sign, speech bubbles kept, figures no longer described.
 OCR_PAGE = """\
 Transcribe this page of a Vietnamese grade 6-9 math textbook into Markdown.
 
 Rules:
-1. Copy the Vietnamese text exactly, with every diacritic. Do not translate, summarize, correct, solve or complete anything.
-2. Write all math as LaTeX: $...$ inline, $$...$$ for displayed formulas. Keep exponents, fractions and the decimal comma ($3{,}5$).
-3. Chapter title: "# CHƯƠNG II. <title>". Lesson title (number in a round badge): "# BÀI 8. <title>". "LUYỆN TẬP CHUNG" and "BÀI TẬP CUỐI CHƯƠNG ..." also use "#". Numbered sections: "## 1. <title>".
-4. Start each labelled block on its own line with its label in bold: **Ví dụ 1**, **Luyện tập 2**, **Vận dụng**, **HĐ1**, **Chú ý**, **Nhận xét**, **Giải**, **1.23**. For a question marked only by a "?" icon write **Câu hỏi**.
-5. Put the content of a coloured knowledge box in a blockquote (">").
-6. Tables become Markdown tables. The "KHÁI NIỆM, THUẬT NGỮ" and "KIẾN THỨC, KĨ NĂNG" boxes become "**KHÁI NIỆM, THUẬT NGỮ**" and "**KIẾN THỨC, KĨ NĂNG**", each followed by a bullet list.
-7. Replace each figure with "[Hình: <caption or a few words>]" and keep labels that the text refers to.
-8. Read two-column pages column by column. Skip the page number and the faint watermark "KẾT NỐI TRI THỨC VỚI CUỘC SỐNG".
-9. Write [?] for anything you cannot read.
+1. Copy the Vietnamese text exactly, with every diacritic. Do not translate, summarize, correct, solve or complete anything. Never replace a word with a synonym.
+2. Write all math as LaTeX: $...$ inline, $$...$$ for displayed formulas. Keep exponents, fractions, bars over numbers (\\overline) and decimal commas. Close every $.
+3. The divisibility sign is three vertical dots: write $a \\vdots b$, and $a \\not\\vdots b$ when it is struck through. The division sign is two dots: write $a : b$. Look closely, they are easy to confuse.
+4. Headings: write "# CHƯƠNG <numeral>. <title>" only when a chapter banner is printed on this page, and "# BÀI <number>. <title>" only when a lesson badge is printed on this page. Copy the printed number. If there is no banner or badge, write no such heading and never guess one. "LUYỆN TẬP CHUNG", "BÀI TẬP CUỐI CHƯƠNG ..." and "BÀI TẬP" are "#" headings too. Numbered blue section titles are "## <number>. <title>". Bold titles without a number are "### <title>".
+5. Start each labelled block on its own line with its printed label in bold: **Ví dụ 1**, **Giải**, **Luyện tập 2**, **Vận dụng**, **HĐ1**, **Thực hành 1**, **Chú ý**, **Nhận xét**, **Tranh luận**, **Thử thách nhỏ**, **EM CÓ BIẾT?**. Exercise numbers are bold, not headings: **1.23.** For a question marked only by a "?" icon write **Câu hỏi**.
+6. Put the content of a coloured knowledge box in a blockquote (">").
+7. Transcribe every speech bubble and side note completely, as a separate blockquote starting with "**Ghi chú:**", right after the paragraph it belongs to.
+8. Tables become Markdown tables. The "KHÁI NIỆM, THUẬT NGỮ" and "KIẾN THỨC, KĨ NĂNG" boxes become "**KHÁI NIỆM, THUẬT NGỮ**" and "**KIẾN THỨC, KĨ NĂNG**", each followed by a bullet list.
+9. Replace each figure with "[Hình]", or "[Hình <number>]" when a figure number is printed. Do not describe figures, but copy lengths and labels printed in them as "[Hình 4.1: AB = 5 cm; ...]".
+10. Read two-column pages column by column. Skip the page number and the faint watermark "KẾT NỐI TRI THỨC VỚI CUỘC SỐNG".
+11. An empty box printed with a question mark is "(?)". Write [?] only for text you cannot read.
 
 Output only the Markdown, without a code fence.
 """

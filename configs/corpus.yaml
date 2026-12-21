@@ -8,13 +8,15 @@ paths:
   raw_dir: data/raw
   probe_dir: data/processed/probe
   markdown_dir: data/processed/md
+  corrections_dir: configs/ocr_corrections # manual OCR fixes, {book_id}.yaml
   chunks_path: data/processed/chunks/chunks.jsonl
 
 # "Kết nối tri thức với cuộc sống" - Toán 6-9, Tập 1 + Tập 2.
-# printed_page_offset = pdf_page - printed_page (used for citations); TBD per book.
+# printed_page_offset = pdf_page - printed_page (used for citations); toc_pages = PDF pages of the
+# table of contents. Both are needed before the chunk stage; TBD per book.
 # g6v1 (checked 2026-11-24): image-only PDF, 126 pages of 1094x1536 px, offset 1.
 books:
-  - { book_id: g6v1, grade: 6, volume: 1, file: toan6_tap1.pdf, printed_page_offset: 1 }
+  - { book_id: g6v1, grade: 6, volume: 1, file: toan6_tap1.pdf, printed_page_offset: 1, toc_pages: [5] }
   - { book_id: g6v2, grade: 6, volume: 2, file: toan6_tap2.pdf, printed_page_offset: null }
   - { book_id: g7v1, grade: 7, volume: 1, file: toan7_tap1.pdf, printed_page_offset: null }
   - { book_id: g7v2, grade: 7, volume: 2, file: toan7_tap2.pdf, printed_page_offset: null }
@@ -37,7 +39,7 @@ ocr:
   vlm:
     llm: ocr_gpt6_luna # key under `llm` in configs/models.yaml
     max_tokens: 8000
-    workers: 8 # pages sent concurrently
+    workers: 24 # pages sent concurrently
     max_consecutive_failures: 3 # then stop; a rerun resumes from the LLM cache
   ocr_all_pages: true # g6v1 has no text layer at all; formulas in text-layer PDFs are often broken too
   page_markers: true # insert "<!-- page: N -->" so chunks keep page metadata
@@ -102,26 +104,35 @@ normalize:
     - '^\s*VỚI CUỘC SỐNG\s*$'
 
 chunking:
-  # Regexes, matched case-insensitively against Markdown headings / block starts.
-  # TBD: confirm every marker against the real OCR output. In g6v1 the lesson number is drawn
-  # inside a round "BÀI 8" badge, so OCR may split "BÀI", "8" and the title over several lines.
-  # Some labels are icons only (e.g. "?" for questions) and will be lost by OCR.
-  unit_markers:
-    chapter: '^#+\s*CHƯƠNG\s+([IVXLC]+)'
-    lesson: '^#+\s*BÀI\s+(\d+)'
-    practice: '^#+\s*LUYỆN TẬP CHUNG'
-    chapter_review: '^#+\s*BÀI TẬP CUỐI CHƯƠNG'
-    experiential: '^#+\s*HOẠT ĐỘNG THỰC HÀNH TRẢI NGHIỆM'
+  # Chapters and lessons come from the table of contents (books[].toc_pages), never from headings.
+  skip_units: [back_matter] # index, glossary, imprint
+  # Regexes for printed labels, matched case-insensitively on bold or heading lines. The block
+  # type decides what is merged: neighbouring `explanation` blocks are, everything else is not.
   block_markers:
-    definition: ['^Định nghĩa', '^Khái niệm']
-    theorem: ['^Định l[íý]', '^Tính chất', '^Quy tắc', '^Hệ quả']
-    formula: ['^Công thức']
-    example: ['^Ví dụ\s*\d*']
-    exercise: ['^Luyện tập\s*\d*', '^Vận dụng', '^Bài tập', '^\d+\.\d+\.?\s']
-    explanation: ['^HĐ\s*\d*', '^Nhận xét', '^Chú ý', '^Em có biết']
-  max_chars: 1500
-  min_chars: 80 # merge shorter blocks into the previous block of the same unit
-  keep_together: [example] # never split an example from its solution
+    other: ['KHÁI NIỆM, THUẬT NGỮ', 'THUẬT NGỮ, KHÁI NIỆM', 'KIẾN THỨC, KĨ NĂNG']
+    example: ['Ví dụ(?: \d+)?']
+    exercise:
+      - '\d+\.\d+'
+      - 'Luyện tập(?: \d+)?'
+      - 'Vận dụng(?: \d+)?'
+      - 'Thực hành(?: \d+)?'
+      - 'Tranh luận(?: \d+)?'
+      - 'Thử thách nhỏ'
+      - 'Câu hỏi'
+    explanation: ['HĐ ?\d+', 'Chú ý', 'Nhận xét', 'EM CÓ BIẾT\??']
+  continuation_markers: ['Giải'] # belongs to the last example
+  # Type of an unlabelled knowledge box, first match wins (default: explanation).
+  box_markers:
+    explanation: ['^\W*(Phương pháp|Phân tích|Bỏ dấu ngoặc|Trên Hình|Cách )']
+    formula: ['^\W*(Diện tích|Chu vi|Thể tích|Công thức)']
+    theorem:
+      - '^\W*(Định l[íý]|Tính chất|Quy tắc|Hệ quả|Muốn |Khi nhân |Khi chia |Khi bỏ )'
+      - '^\W*(Thứ tự thực hiện|Mọi |Mỗi số )'
+      - 'có (các )?tính chất'
+      - 'chỉ những số đó'
+      - '^\W*(Các bước|Để tìm|Tìm ước|Tìm bội)'
+    definition: ['gọi (tắt )?là', 'ta (còn )?(nói|gọi|có phép)', 'kí hiệu', '^\W*[\w\s]{3,60} là ']
+  max_chars: 1500 # merging limit; longer explanations are split at blank lines
 
 kg_build:
   schema: data/kg/schema.yaml

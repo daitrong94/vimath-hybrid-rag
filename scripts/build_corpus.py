@@ -8,12 +8,24 @@ Examples:
 
 import argparse
 import csv
+from collections import Counter
 from typing import Any
+
+import yaml
 
 from vimath_rag.config import load_config, resolve_path
 from vimath_rag.eval.tracking import CostTracker
 from vimath_rag.generation.llm import get_llm_client
-from vimath_rag.ingest.convert import convert_with_llm
+from vimath_rag.ingest.chunker import BookMeta, chunk_book
+from vimath_rag.ingest.convert import convert_with_llm, split_page_markers
+from vimath_rag.ingest.normalize import (
+    apply_corrections,
+    normalize_latex,
+    normalize_unicode,
+    strip_page_furniture,
+)
+from vimath_rag.ingest.toc import check_units, parse_toc
+from vimath_rag.schemas import Chunk, read_jsonl, write_jsonl
 
 STAGES = ("probe", "convert", "chunk", "all")
 
@@ -83,6 +95,57 @@ def convert(cfg: dict[str, Any], books: list[dict[str, Any]], max_usd: float | N
         raise SystemExit(f"incomplete: {incomplete}; rerun the same command to resume")
 
 
+def chunk(cfg: dict[str, Any], books: list[dict[str, Any]]) -> None:
+    """Corrections -> normalization -> chunks; writes one file per book plus the full corpus."""
+    out = resolve_path(cfg["paths"]["chunks_path"])
+    out.parent.mkdir(parents=True, exist_ok=True)
+    norm = cfg["normalize"]
+    for spec in books:
+        book_id = spec["book_id"]
+        source = resolve_path(cfg["paths"]["markdown_dir"]) / f"{book_id}.md"
+        if not source.exists():
+            continue
+        if spec["printed_page_offset"] is None or not spec.get("toc_pages"):
+            raise SystemExit(f"{book_id}: set printed_page_offset and toc_pages in the config")
+        pages = split_page_markers(normalize_unicode(source.read_text(encoding="utf-8")))
+        corrections = resolve_path(cfg["paths"]["corrections_dir"]) / f"{book_id}.yaml"
+        if corrections.exists():
+            pages = apply_corrections(pages, yaml.safe_load(corrections.read_text("utf-8")) or [])
+        pages = {
+            page: strip_page_furniture(
+                normalize_latex(
+                    text,
+                    unify_frac=norm["latex"]["unify_frac"],
+                    strip_left_right=norm["latex"]["strip_left_right"],
+                ),
+                norm["strip_patterns"],
+            )
+            for page, text in pages.items()
+        }
+        units = parse_toc(
+            "\n".join(pages[p] for p in spec["toc_pages"]),
+            grade=spec["grade"],
+            volume=spec["volume"],
+            page_offset=spec["printed_page_offset"],
+            n_pages=max(pages),
+        )
+        if problems := check_units(units):
+            raise SystemExit(f"{book_id}: table of contents looks wrong: {problems}")
+        book = BookMeta(book_id, spec["grade"], spec["volume"], spec["file"])
+        chunks = chunk_book(
+            pages, units, book=book, cfg=cfg["chunking"], corpus_version=cfg["corpus_version"]
+        )
+        write_jsonl(out.parent / f"{book_id}.jsonl", chunks)
+        counts = dict(Counter(c.type.value for c in chunks).most_common())
+        print(f"{book_id}: {len(units)} units, {len(chunks)} chunks {counts}")
+    per_book = [out.parent / f"{b['book_id']}.jsonl" for b in cfg["books"]]
+    corpus = [c for path in per_book if path.exists() for c in read_jsonl(path, Chunk)]
+    if len({c.chunk_id for c in corpus}) != len(corpus):
+        raise SystemExit("duplicate chunk ids across books")
+    write_jsonl(out, corpus)
+    print(f"wrote {out} ({len(corpus)} chunks)")
+
+
 def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
     cfg = load_config(args.config)
@@ -95,6 +158,9 @@ def main(argv: list[str] | None = None) -> None:
         print(f"  {book['book_id']}: {raw_dir / book['file']} ({status})")
     if args.stage == "convert" and backend == "vlm":
         convert(cfg, books, args.max_usd)
+        return
+    if args.stage == "chunk":
+        chunk(cfg, books)
         return
     # TODO(M1): probe   -> vimath_rag.ingest.probe.probe_pdf  -> data/processed/probe/{book_id}.json
     #           convert -> vimath_rag.ingest.convert.convert_pdf (+ manifest.json)

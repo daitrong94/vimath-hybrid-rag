@@ -38,6 +38,15 @@ Backend = Literal["vlm", "text_layer", "marker", "mineru"]
 _MARKER_PAGE_SEP_RE = re.compile(r"^\{?(\d+)\}?-{48}[ \t]*$", re.MULTILINE)
 
 
+_PAGE_MARKER_RE = re.compile(r"^<!-- page: (\d+) -->[ \t]*$", re.MULTILINE)
+
+
+def split_page_markers(markdown: str) -> dict[int, str]:
+    """Split converted Markdown on ``<!-- page: N -->`` markers into ``{page: text}``."""
+    parts = _PAGE_MARKER_RE.split(markdown)
+    return {int(parts[i]): parts[i + 1].strip("\n") + "\n" for i in range(1, len(parts), 2)}
+
+
 def split_paginated_markdown(markdown: str) -> list[tuple[int, str]]:
     """Split Marker ``--paginate_output`` Markdown into ``(page_id, text)`` pairs.
 

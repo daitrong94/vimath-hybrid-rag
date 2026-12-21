@@ -56,3 +56,15 @@ Số liệu: [`ocr_runs.csv`](ocr_runs.csv), chạy ngày 21/12/2026.
   - Các số bịa phần lớn là "Bài 8" và "Chương II", trùng với ví dụ trong prompt `ocr-v1`, nên nhiều khả năng do prompt. Bước tách chunk phải lấy ranh giới chương/bài từ mục lục, không tin tiêu đề OCR.
 - So từng từ với bản Gemini ở 14 trang khác: 13 trang giống từ 96% trở lên. Trang còn lại (tr. 3, hướng dẫn sử dụng sách) khác nhiều nhưng không có nội dung toán. Có vài chỗ thay từ, ví dụ "nhẩm" thành "nhanh" (tr. 18), "kilôgam" thành "kilogram" (tr. 92).
 - Tr. 34 và 36 có số dấu `$` lẻ, cần xem lại công thức. Tr. 8 có 2 chỗ `[?]`.
+
+## Prompt ocr-v2
+
+Prompt `ocr-v1` có ba lỗi lặp lại: bịa số chương/bài theo ví dụ trong prompt, đọc dấu chia hết `⋮` thành dấu chia `:`, và bỏ chữ trong bong bóng lời thoại. Prompt `ocr-v2` sửa các điểm này; chạy lại cả cuốn hết 0,0840 USD (`ocr_runs.csv`).
+
+| Kiểm tra trên `g6v1` | ocr-v1 | ocr-v2 |
+|---|---|---|
+| Trang có số/tiêu đề chương, bài sai (trừ bìa) | 5 | 0 |
+| Bài tập đánh số đủ, không thiếu | 233/233 | 233/233 |
+| Bong bóng lời thoại, ghi chú bên lề | hay bị bỏ | được giữ, đánh dấu "Ghi chú" |
+
+Lỗi còn lại của `ocr-v2` tìm được bằng hai cách: rà mọi biểu thức `a : b` không có kết quả, và so từng từ giữa hai bản OCR rồi đối chiếu chỗ khác nhau với ảnh gốc. Kết quả là 20 mục sửa trong `configs/ocr_corrections/g6v1.yaml`, gồm 10 mục về dấu `⋮`. Cách so này không tìm được lỗi mà cả hai bản cùng mắc (ví dụ một từ sai ở tr. 91 chỉ thấy khi đọc ảnh), nên văn bản có thể còn vài từ sai.

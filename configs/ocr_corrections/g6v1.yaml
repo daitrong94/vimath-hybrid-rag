@@ -1,0 +1,34 @@
+# Manual OCR fixes for g6v1 (prompt ocr-v2), each checked against the page image.
+# Applied by build_corpus --stage chunk. This file is committed: keep `find`/`replace` to the few
+# words needed. `count` defaults to 1; the build fails when `find` does not occur exactly `count`
+# times, so stale entries are noticed after a new OCR run.
+- { page: 8, find: "tập hợp $L$, các chữ cái", replace: "tập hợp $L$ các chữ cái", reason: stray comma }
+- { page: 18, find: "tính nhanh, tính hợp lí", replace: "tính nhẩm, tính hợp lí", reason: wrong word }
+- { page: 19, find: "$b$, $c và", replace: "$b$, $c$ và", reason: unclosed math }
+- { page: 36, find: "số $12*$", replace: "số $\\overline{12*}$", reason: lost bar over the number }
+- { page: 92, find: "kilogram", replace: "kilôgam", reason: wrong word }
+- { page: 24, find: "CÙNG CƠ SỞ", replace: "CÙNG CƠ SỐ", reason: wrong word }
+- { page: 8, find: "d; y; f; u", replace: "d; y; t; u", reason: wrong letter }
+- { page: 91, find: "che nắng cho ao", replace: "che nắng cho rau", reason: wrong word }
+- { page: 101, find: "**Câu hỏi** Dựa vào HĐ2", replace: "**HĐ4** Dựa vào HĐ2", reason: wrong label }
+- { page: 108, find: "hình có bốn lỗ", replace: "hình cỏ bốn lá", reason: wrong words }
+# Divisibility sign read as a division sign.
+- { page: 31, find: "Ví dụ: $15 : 3$;", replace: "Ví dụ: $15 \\vdots 3$;", reason: divisibility sign }
+- { page: 31, find: "\n$15 : 3$\n", replace: "\n$15 \\vdots 3$\n", reason: divisibility sign }
+- page: 32
+  find: "$30 : 3$ và $18 : 3$, suy ra $(30 - 18) : 3$"
+  replace: "$30 \\vdots 3$ và $18 \\vdots 3$, suy ra $(30 - 18) \\vdots 3$"
+  reason: divisibility sign
+- page: 45
+  find: "$a : x$, $b : x$ và $c : x$"
+  replace: "$a \\vdots x$, $b \\vdots x$ và $c \\vdots x$"
+  reason: divisibility sign
+- { page: 74, find: "$12 : (-3)$ vì", replace: "$12 \\vdots (-3)$ vì", reason: divisibility sign }
+- { page: 74, find: "$(-35) : 7$ vì", replace: "$(-35) \\vdots 7$ vì", reason: divisibility sign }
+- { page: 74, find: "Khi $a : b$", replace: "Khi $a \\vdots b$", reason: divisibility sign }
+- { page: 74, find: "vì $(-12) : 3$", replace: "vì $(-12) \\vdots 3$", reason: divisibility sign }
+- { page: 74, find: "vì $(-35) : (-7)$", replace: "vì $(-35) \\vdots (-7)$", reason: divisibility sign }
+- page: 75
+  find: "$a : b$ và $b : a$"
+  replace: "$a \\vdots b$ và $b \\vdots a$"
+  reason: divisibility sign
