@@ -1,8 +1,9 @@
 """Retriever interface and the grade filter shared by every retrieval method."""
 
+from collections.abc import Sequence
 from typing import Literal, Protocol, runtime_checkable
 
-from vimath_rag.schemas import RetrievedChunk
+from vimath_rag.schemas import Chunk, RetrievedChunk
 
 GradeFilterMode = Literal["none", "le", "eq"]
 
@@ -33,3 +34,10 @@ def grade_allowed(
     if mode == "eq":
         return chunk_grade == student_grade
     raise ValueError(f"unknown grade filter mode {mode!r}")
+
+
+def search_text(chunk: Chunk, context_fields: Sequence[str] = ()) -> str:
+    """Text a retriever indexes: ``context_fields`` of the chunk (e.g. lesson title, section),
+    then its content. Used by both the sparse and the dense index."""
+    context = [str(v) for f in context_fields if (v := getattr(chunk, f)) is not None]
+    return "\n".join([*context, chunk.text])

@@ -13,7 +13,7 @@
 | Chủ đề con | **#8 – Truy hồi thông tin (Information Retrieval) & RAG** |
 | Tên đề tài | *Xây dựng hệ thống Hybrid RAG kết hợp đồ thị kiến thức chương trình Toán THCS hỗ trợ giải thích và sinh gợi ý* |
 | Tên tiếng Anh | *Hybrid RAG with a curriculum knowledge graph over Vietnamese grade 6–9 math textbooks, to support explanations and hint generation* |
-| Hạn hoàn thành | ≈ 03/01/2027 (cần xác nhận), xem [ROADMAP.md](ROADMAP.md) |
+| Hạn hoàn thành | 16/01/2027, xem [ROADMAP.md](ROADMAP.md) |
 | Yêu cầu nộp bài của môn học | `TBD` (chưa công bố) |
 | Nơi công bố dự kiến | Hội thảo/hội nghị trong nước về CNTT & Giáo dục (`TBD` tên cụ thể) |
 | Giấy phép mã nguồn | MIT |
@@ -59,7 +59,7 @@ Thí nghiệm và độ đo cho từng câu hỏi: [EVALUATION.md](EVALUATION.md
 
 1. **Pipeline dữ liệu tái lập được**: từ PDF SGK Toán 6–9 (bộ *Kết nối tri thức với cuộc sống*) đến các đoạn trích Markdown + LaTeX có metadata chương trình (lớp, chương, bài, trang, loại nội dung), xử lý được cả PDF có lớp văn bản lẫn PDF scan.
 2. **Đồ thị kiến thức chương trình Toán THCS**: khái niệm, bài học, quan hệ tiên quyết / liên quan / thuộc về. Công bố cấu trúc đồ thị (không chứa văn bản SGK).
-3. **Golden set 160 câu hỏi** có nhãn đến mức đoạn trích, cân bằng 4 lớp × 4 loại câu hỏi, kèm hướng dẫn gán nhãn. Công bố câu hỏi và mã đoạn trích.
+3. **Golden set 96 câu hỏi** có nhãn đến mức đoạn trích, cân bằng 4 lớp × 4 loại câu hỏi, kèm hướng dẫn gán nhãn. Công bố câu hỏi và mã đoạn trích.
 4. **So sánh có hệ thống** Sparse / Dense / Graph / Hybrid (+ Rerank) về chất lượng truy hồi, chất lượng sinh, độ trễ và chi phí, kèm phân tích lỗi.
 5. **Module dùng lại được**: API Python `answer(...)` / `retrieve(...)` và demo Gradio cho hệ thống Gia sư AI.
 
@@ -70,7 +70,7 @@ Thí nghiệm và độ đo cho từng câu hỏi: [EVALUATION.md](EVALUATION.md
 1. Pipeline corpus: PDF → Markdown có LaTeX (công cụ OCR như Marker / MinerU) → chunk theo bài/mục kèm metadata (`grade`, `chapter`, `lesson`, `page`, `type`).
 2. Bộ truy hồi: BM25; dense (bge-m3 + FAISS); graph (NetworkX, Neo4j tùy chọn); hybrid (RRF + reranker tùy chọn + lọc theo lớp).
 3. Sinh câu trả lời / gợi ý có trích dẫn SGK; backend LLM hoán đổi được (API hoặc chạy cục bộ qua Ollama).
-4. Đánh giá: golden set 160 câu; Recall@k, MRR, nDCG@k; faithfulness, answer relevance; độ trễ và chi phí token. Kết quả chính: một bảng so sánh BM25 / Dense / Graph / Hybrid / Hybrid + Rerank.
+4. Đánh giá: golden set 96 câu; Recall@k, MRR, nDCG@k; faithfulness, answer relevance; độ trễ và chi phí token. Kết quả chính: một bảng so sánh BM25 / Dense / Graph / Hybrid / Hybrid + Rerank.
 5. API Python `answer(question, grade=None, method="hybrid", mode="answer")`.
 6. Demo Gradio một lượt: câu hỏi + lớp + phương pháp → câu trả lời + nguồn.
 
@@ -93,7 +93,7 @@ Thí nghiệm và độ đo cho từng câu hỏi: [EVALUATION.md](EVALUATION.md
 | Bản quyền | Nội dung SGK có bản quyền: không commit PDF, kết quả OCR, văn bản chunk. Xem [DATA.md, mục 2](DATA.md#2-chính-sách-bản-quyền). |
 | Tính toán | Laptop chỉ dùng CPU (GPU MX250 không đủ cho các mô hình); Google Colab T4 cho OCR và các tác vụ cần GPU. |
 | Ngân sách API | Tổng cộng ≤ 10 USD. Gemini Flash (free tier) khi phát triển; GPT hoặc Claude cho lần chạy cuối (`TBD`). |
-| Thời gian | 6 tuần (23/11/2026 – 03/01/2027), làm một mình. |
+| Thời gian | 23/11/2026 – 16/01/2027, làm một mình. |
 | Tái lập | Mọi bước chạy được bằng script + file cấu hình; notebook chỉ để khám phá. |
 
 ## 8. Rủi ro và phương án giảm thiểu
@@ -103,7 +103,7 @@ Thí nghiệm và độ đo cho từng câu hỏi: [EVALUATION.md](EVALUATION.md
 | PDF là bản scan, hoặc lớp văn bản lỗi font (TCVN3/VNI) | OCR chậm, sai dấu tiếng Việt | Bước `probe` phát hiện sớm (tuần 1); thử OCR trên trang mẫu trước khi chạy toàn bộ |
 | OCR sai công thức (LaTeX) | Truy hồi và câu trả lời sai | So sánh Marker và MinerU trên trang mẫu; kiểm tra thủ công các bài có trong golden set |
 | Xây dựng đồ thị kiến thức tốn công | Trễ phần Graph-RAG | Khởi tạo từ Chương trình GDPT 2018 + mục lục SGK; LLM gợi ý ứng viên, người hiệu đính; ưu tiên khái niệm có trong golden set |
-| Gán nhãn golden set tốn thời gian | Thiếu dữ liệu đánh giá | Bắt đầu từ tuần 1, đạt ≥ 80 câu trước mốc MVR; có công cụ tìm kiếm hỗ trợ gán nhãn |
+| Gán nhãn golden set tốn thời gian | Thiếu dữ liệu đánh giá | Bắt đầu từ tuần 1, đạt ≥ 32 câu trước mốc MVR; có công cụ tìm kiếm hỗ trợ gán nhãn |
 | Vượt ngân sách API | Không chạy được đánh giá cuối | Cache phản hồi LLM, dùng free tier khi phát triển, giới hạn chi phí cứng trong code, đánh giá sinh trên một tập con phương pháp |
 | Thiên lệch khi gán nhãn (chỉ tìm gold bằng một phương pháp) | Kết quả ưu ái phương pháp đó | Tìm gold bằng nhiều cách (BM25 + dense + duyệt theo bài); viết câu hỏi bằng lời của học sinh |
 

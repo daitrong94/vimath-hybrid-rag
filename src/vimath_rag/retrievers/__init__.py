@@ -9,9 +9,10 @@
 from collections.abc import Mapping
 from typing import Any
 
-from vimath_rag.retrievers.base import Retriever, grade_allowed
+from vimath_rag.config import resolve_path
+from vimath_rag.retrievers.base import Retriever, grade_allowed, search_text
 
-__all__ = ["Retriever", "get_retriever", "grade_allowed"]
+__all__ = ["Retriever", "get_retriever", "grade_allowed", "search_text"]
 
 
 def get_retriever(
@@ -19,9 +20,20 @@ def get_retriever(
     retrievers_cfg: Mapping[str, Any],
     models_cfg: Mapping[str, Any],
 ) -> Retriever:
-    """Build the retriever for ``method`` (a key of ``retrievers_cfg["methods"]``).
+    """Load the retriever for ``method`` (a key of ``retrievers_cfg["methods"]``) from its index.
 
-    TODO(M2): bm25, dense. TODO(M3): graph. TODO(M4): hybrid, hybrid_rerank.
+    TODO(M2): dense. TODO(M3): graph. TODO(M4): hybrid, hybrid_rerank.
     Heavy dependencies (torch, faiss) must be imported lazily inside the concrete retrievers.
     """
+    if method not in retrievers_cfg["methods"]:
+        raise ValueError(f"unknown method {method!r}; known: {list(retrievers_cfg['methods'])}")
+    kind = retrievers_cfg["methods"][method]["retriever"]
+    index_dir = resolve_path(retrievers_cfg["index_dir"])
+    if kind == "bm25":
+        from vimath_rag.retrievers.bm25 import BM25Retriever
+
+        if not (index_dir / "bm25" / "meta.json").exists():
+            raise FileNotFoundError("no BM25 index: run scripts/build_index.py --retriever bm25")
+        mode = retrievers_cfg["grade_filter"]["mode"]
+        return BM25Retriever.load(index_dir / "bm25", grade_filter=mode)
     raise NotImplementedError(f"TODO: get_retriever({method!r})")

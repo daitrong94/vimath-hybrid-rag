@@ -5,16 +5,17 @@ index_dir: data/processed/indexes
 # Chunk types that are indexed (ablation A7: drop `exercise`).
 index_types: [definition, theorem, formula, example, exercise, explanation, other]
 
+# Chunk fields put before the text in the index, so that a chunk is found by its lesson too.
+context_fields: [lesson_title, section]
+
 grade_filter:
   mode: le # none | le (chunk grade <= student grade) | eq
 
 bm25:
-  library: bm25s
   method: lucene
   k1: 1.5
   b: 0.75
   tokenizer: syllable # syllable | word (underthesea, extra `viseg`) - ablation A1
-  lowercase: true
   keep_latex_commands: true # \frac -> "frac"
   fold_i_y: false # ablation A2
 

@@ -7,7 +7,7 @@
 
 **Tên:** Xây dựng hệ thống Hybrid RAG kết hợp đồ thị kiến thức chương trình Toán THCS hỗ trợ giải thích và sinh gợi ý
 
-**Tóm tắt** (150–200 từ): bài toán; phương pháp; dữ liệu (SGK Toán 6–9, golden set 160 câu); kết quả chính (`TBD`); ý nghĩa cho hệ thống Gia sư AI.
+**Tóm tắt** (150–200 từ): bài toán; phương pháp; dữ liệu (SGK Toán 6–9, golden set 96 câu); kết quả chính (`TBD`); ý nghĩa cho hệ thống Gia sư AI.
 
 ### 1. Giới thiệu
 

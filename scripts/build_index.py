@@ -6,8 +6,11 @@ Examples:
 """
 
 import argparse
+import time
 
 from vimath_rag.config import load_config, resolve_path
+from vimath_rag.retrievers.bm25 import BM25Retriever, TokenizerConfig
+from vimath_rag.schemas import Chunk, read_jsonl
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -27,9 +30,28 @@ def main(argv: list[str] | None = None) -> None:
     print(
         f"embedding model={models['embedding']['name']} index_dir={resolve_path(cfg['index_dir'])}"
     )
-    # TODO(M2): read chunks (schemas.read_jsonl), keep cfg["index_types"], then
-    #           BM25Retriever.build/save and DenseRetriever.build/save under index_dir.
-    raise SystemExit("[TODO] index building is not implemented yet (docs/ROADMAP.md, week 2)")
+    if not chunks_path.exists():
+        raise SystemExit("no chunks yet: run scripts/build_corpus.py --stage chunk")
+    chunks = [c for c in read_jsonl(chunks_path, Chunk) if c.type in cfg["index_types"]]
+    if args.retriever in ("bm25", "all"):
+        spec = cfg["bm25"]
+        start = time.perf_counter()
+        bm25 = BM25Retriever(
+            method=spec["method"],
+            k1=spec["k1"],
+            b=spec["b"],
+            tokenizer=TokenizerConfig(
+                mode=spec["tokenizer"],
+                keep_latex_commands=spec["keep_latex_commands"],
+                fold_i_y=spec["fold_i_y"],
+            ),
+            context_fields=cfg["context_fields"],
+        )
+        bm25.build(chunks)
+        bm25.save(resolve_path(cfg["index_dir"]) / "bm25")
+        print(f"bm25: {len(chunks)} chunks indexed in {time.perf_counter() - start:.2f} s")
+    if args.retriever in ("dense", "all"):
+        raise SystemExit("[TODO] the dense index is not implemented yet")  # TODO(M2)
 
 
 if __name__ == "__main__":

@@ -14,6 +14,22 @@ ToneStyle = Literal["old", "new"]
 _INVISIBLE_RE = re.compile("[\u200b\u200c\u200d\u2060\ufeff\u00ad]")
 _MATH_RE = re.compile(r"\$\$.+?\$\$|\$[^$\n]+\$", re.DOTALL)
 
+_NEW_TO_OLD = {
+    first + new: old + second
+    for first, second, olds, news in (
+        ("o", "a", "òóỏõọ", "àáảãạ"),
+        ("o", "e", "òóỏõọ", "èéẻẽẹ"),
+        ("u", "y", "ùúủũụ", "ỳýỷỹỵ"),
+    )
+    for old, new in zip(olds, news, strict=True)
+}
+_OLD_TO_NEW = {old: new for new, old in _NEW_TO_OLD.items()}
+# Only at the end of a syllable, and not after q ("quý" is q-u + ý).
+_TONE_RE = {
+    "old": re.compile(rf"(?<!q)(?:{'|'.join(_NEW_TO_OLD)})(?!\w)", re.IGNORECASE),
+    "new": re.compile(rf"(?<!q)(?:{'|'.join(_OLD_TO_NEW)})(?!\w)", re.IGNORECASE),
+}
+
 
 def normalize_unicode(text: str) -> str:
     """NFC-normalize, drop invisible characters, turn non-breaking spaces into spaces."""
@@ -63,13 +79,18 @@ def apply_corrections(
 
 
 def normalize_tone_marks(text: str, style: ToneStyle = "old") -> str:
-    """Place tone marks consistently (``hòa`` vs ``hoà``) for search keys. TODO(M2)."""
-    raise NotImplementedError("TODO(M2): normalize_tone_marks")
+    """Place the tone mark of final ``oa``/``oe``/``uy`` consistently, for search keys:
+    ``hoà``/``luỹ`` (new) <-> ``hòa``/``lũy`` (old). ``quý`` and ``loại`` are left alone."""
+    table = _NEW_TO_OLD if style == "old" else _OLD_TO_NEW
+    return _TONE_RE[style].sub(lambda m: table[m[0].lower()], text)
 
 
 def fold_i_y(text: str) -> str:
-    """Fold i/y spelling variants (``lí``/``lý``) for search keys (ablation A2). TODO(M2)."""
-    raise NotImplementedError("TODO(M2): fold_i_y")
+    """Fold the i/y spelling variants of open syllables (``lý`` -> ``lí``, ``kỹ`` -> ``kĩ``), for
+    search keys (ablation A2). Expects lowercase text."""
+    return re.sub(
+        r"\b([hklmstv])([yỳýỷỹỵ])\b", lambda m: m[1] + "iìíỉĩị"["yỳýỷỹỵ".index(m[2])], text
+    )
 
 
 def latex_to_words(text: str) -> str:

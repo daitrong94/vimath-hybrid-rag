@@ -14,7 +14,7 @@
 
 ```mermaid
 flowchart LR
-  GS["golden_v1.jsonl<br/>160 câu"] --> CHK["kiểm tra id gold<br/>với chunks.jsonl"]
+  GS["golden_v1.jsonl<br/>96 câu"] --> CHK["kiểm tra id gold<br/>với chunks.jsonl"]
   CHK --> RUN["chạy từng method<br/>retrieve / answer"]
   RUN --> PQ[("results/runs/run_id/<br/>kết quả từng câu")]
   PQ --> MET["độ đo truy hồi + sinh<br/>bootstrap CI"]
@@ -24,7 +24,7 @@ flowchart LR
 
 ## 2. Thiết lập chung
 
-- Corpus: `corpus_version` = `TBD`. Golden set `golden_v1`: 160 câu, 32 dev / 128 test (DATA.md, mục 5.2).
+- Corpus: `corpus_version` = `TBD`. Golden set `golden_v1`: 96 câu, 32 dev / 64 test (DATA.md, mục 5.2).
 - Mọi tinh chỉnh (prompt, trọng số RRF, `k` của RRF, top-N rerank, ngưỡng) chỉ làm trên **dev**; kết quả chính báo cáo trên **test**.
 - Lọc theo lớp `le` áp dụng cho mọi phương pháp (trừ thí nghiệm E3).
 - Mỗi lần chạy ghi lại: commit hash, ảnh chụp cấu hình, phiên bản thư viện, phần cứng, seed (`42`), `PROMPT_VERSION`.
@@ -68,7 +68,7 @@ Công thức DCG: `DCG@k = Σ_{i=1..k} (2^rel_i − 1) / log2(i + 1)`. Các giá
 
 ## 6. Bảng kết quả (mẫu)
 
-**Bảng 1. Kết quả chính (test, n = 128, lọc theo lớp `le`)**
+**Bảng 1. Kết quả chính (test, n = 64, lọc theo lớp `le`)**
 
 | Phương pháp | Hit@1 | Recall@5 | Recall@10 | MRR@10 | nDCG@10 | Unit-Hit@5 | Faithfulness | Answer rel. | Trễ truy hồi p50 (ms) | Chi phí / 100 câu (USD) |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -82,7 +82,7 @@ Công thức DCG: `DCG@k = Σ_{i=1..k} (2^rel_i − 1) / log2(i + 1)`. Các giá
 
 ¹ Đánh giá sinh mặc định chỉ chạy cho `none`, BM25, Dense, Hybrid + Rerank (`configs/eval.yaml: generation.methods`); các ô này chỉ điền nếu còn ngân sách, ngược lại ghi "—".
 
-**Bảng 2. Recall@5 theo loại câu hỏi (test, 32 câu mỗi loại)**
+**Bảng 2. Recall@5 theo loại câu hỏi (test, 16 câu mỗi loại)**
 
 | Phương pháp | definition | formula | prerequisite | applied |
 |---|---|---|---|---|
@@ -128,7 +128,7 @@ Công thức DCG: `DCG@k = Σ_{i=1..k} (2^rel_i − 1) / log2(i + 1)`. Các giá
 
 - So sánh từng cặp phương pháp trên cùng các câu hỏi bằng **paired bootstrap** (10 000 lần lấy mẫu lại), báo cáo hiệu số kèm khoảng tin cậy 95%, không chỉ một con số.
 - Khi so sánh nhiều cặp: hiệu chỉnh Holm (tùy chọn).
-- n = 128 khá nhỏ; kết luận theo từng loại câu hỏi (32 câu mỗi loại) chỉ mang tính gợi ý.
+- n = 64 khá nhỏ; kết luận theo từng loại câu hỏi (16 câu mỗi loại) chỉ mang tính gợi ý.
 
 ## 9. Phân tích lỗi
 

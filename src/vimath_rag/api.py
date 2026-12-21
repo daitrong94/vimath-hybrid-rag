@@ -13,12 +13,26 @@ Example::
 ``retrieved_chunks``, ``method``, ``mode``, ``grade`` and ``usage``.
 """
 
+from functools import cache
 from typing import Literal
 
-from vimath_rag.schemas import GRADES, AnswerResult, RetrievedChunk
+from vimath_rag.config import load_config, resolve_path
+from vimath_rag.retrievers import Retriever, get_retriever
+from vimath_rag.schemas import GRADES, AnswerResult, Chunk, RetrievedChunk, read_jsonl
 
 Method = Literal["none", "bm25", "dense", "graph", "hybrid", "hybrid_rerank"]
 Mode = Literal["answer", "hint"]
+
+
+@cache
+def _chunk_store() -> dict[str, Chunk]:
+    path = resolve_path(load_config("retrievers")["chunks_path"])
+    return {c.chunk_id: c for c in read_jsonl(path, Chunk)}
+
+
+@cache
+def _retriever(method: str) -> Retriever:
+    return get_retriever(method, load_config("retrievers"), load_config("models"))
 
 
 def _check_grade(grade: int | None) -> None:
@@ -42,8 +56,12 @@ def retrieve(
         k: number of chunks; defaults to ``generation.context_k`` in ``configs/models.yaml``.
     """
     _check_grade(grade)
-    # TODO(M2): build the configured retriever once (functools.cache) and call .retrieve().
-    raise NotImplementedError("retrieve() is not implemented yet (docs/ROADMAP.md, M2)")
+    if method == "none":
+        raise ValueError('method "none" does not retrieve; it is only valid for answer()')
+    k = k if k is not None else load_config("models")["generation"]["context_k"]
+    chunks = _chunk_store()
+    results = _retriever(method).retrieve(question, k=k, grade=grade)
+    return [r.model_copy(update={"chunk": chunks[r.chunk_id]}) for r in results]
 
 
 def answer(
