@@ -30,21 +30,22 @@ probe:
   max_image_area_ratio: 0.6 # higher -> likely scanned
 
 ocr:
-  # gemini | text_layer | marker | mineru. Chosen by the spike on 11 pages of g6v1 (docs/DATA.md,
-  # section 3.2): Marker fast breaks exponents, MinerU basic drops Vietnamese letters.
-  backend: gemini
+  # vlm | text_layer | marker | mineru. The vision LLM was chosen by comparing sample pages of g6v1
+  # (results/tables/ocr_comparison_g6v1.md): Marker breaks exponents, MinerU drops letters.
+  backend: vlm
   pages_dir: data/processed/pages # rendered page images sent to the vision LLM
-  gemini:
-    llm: ocr # key under `llm` in configs/models.yaml
+  vlm:
+    llm: ocr_gpt6_luna # key under `llm` in configs/models.yaml
     max_tokens: 8000
+    workers: 8 # pages sent concurrently
     max_consecutive_failures: 3 # then stop; a rerun resumes from the LLM cache
   ocr_all_pages: true # g6v1 has no text layer at all; formulas in text-layer PDFs are often broken too
   page_markers: true # insert "<!-- page: N -->" so chunks keep page metadata
   # Command templates: {pdf}, {out} (output dir), {stem} (pdf file name without suffix).
   # Syntax taken from the marker-pdf 2.2.0 / mineru 4.2.3 READMEs; confirm with --help on Colab.
   # Do not add marker --use_llm or mineru --remote (they send pages to third parties outside our
-  # cache and budget control). The `gemini` backend also sends page images to Google; approved by
-  # the project owner on 2026-12-21.
+  # cache and budget control). The `vlm` backend also sends page images to the model provider;
+  # approved by the project owner on 2026-12-21 (Google and OpenAI, g6v1).
   marker:
     extra: ocr-marker # pip install -e ".[ingest,ocr-marker]" (Colab)
     # --mode fast: in-process ONNX OCR. GPU modes (balanced/vllm) need vLLM in Docker, which
@@ -77,6 +78,10 @@ ocr_spike:
     gemini_flash: # vision LLM on the preview PNGs; runs on the laptop, needs the `llm` extra
       llm: ocr # key under `llm` in configs/models.yaml
       max_tokens: 8000
+    gpt6_luna: { llm: ocr_gpt6_luna, max_tokens: 8000 }
+    gpt56_luna: { llm: ocr_gpt56_luna, max_tokens: 8000 }
+    gpt54_mini: { llm: ocr_gpt54_mini, max_tokens: 8000 }
+    gpt41_mini: { llm: ocr_gpt41_mini, max_tokens: 8000 }
     mineru_standard: # far too slow on Colab free: 65 of 260 blocks after 20 minutes
       package: mineru
       command: mineru-kit parse {pdf} -o {out}/{stem}.md --tier standard

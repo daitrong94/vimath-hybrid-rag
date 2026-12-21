@@ -1,5 +1,6 @@
 """convert_with_llm on a synthetic PDF with a fake vision client (needs the ``ingest`` extra)."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -28,7 +29,7 @@ class FakeVision:
         return LLMResponse(f"trang {page}", "vision", 10, 5, 1.0)
 
 
-def _convert(tmp_path: Path, client: FakeVision) -> tuple[dict, str]:
+def _convert(tmp_path: Path, client: FakeVision, workers: int = 1) -> tuple[dict, str]:
     pdf = pdfium.PdfDocument.new()
     for _ in range(5):
         pdf.new_page(50, 50)
@@ -42,6 +43,7 @@ def _convert(tmp_path: Path, client: FakeVision) -> tuple[dict, str]:
         client,
         max_tokens=10,
         max_consecutive_failures=2,
+        workers=workers,
     )
     return manifest, (tmp_path / "md" / "g6v1.md").read_text(encoding="utf-8")
 
@@ -66,3 +68,10 @@ def test_stops_after_consecutive_api_failures(tmp_path: Path) -> None:
     manifest, _ = _convert(tmp_path, client)
     assert client.seen == [1, 2, 3]
     assert set(manifest["failed_pages"]) == {2, 3, 4, 5}
+
+
+def test_concurrent_pages_are_written_in_order(tmp_path: Path) -> None:
+    manifest, markdown = _convert(tmp_path, FakeVision({}), workers=4)
+    assert manifest["complete"]
+    assert [int(n) for n in re.findall(r"page: (\d+)", markdown)] == [1, 2, 3, 4, 5]
+    assert [row["page"] for row in manifest["per_page"]] == [1, 2, 3, 4, 5]

@@ -6,10 +6,11 @@ Calls of a role marked ``free_tier: true`` cost 0 but are still logged with thei
 """
 
 import json
+import threading
 import time
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Self
 
@@ -44,6 +45,8 @@ class CostTracker:
     spent_usd: float = 0.0
     run_usd: float = 0.0
     calls: int = 0
+    reserved_usd: float = 0.0  # upper-bound cost of the calls in flight
+    _lock: threading.RLock = field(default_factory=threading.RLock, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         if self.ledger_path is not None and self.ledger_path.exists():
@@ -75,7 +78,9 @@ class CostTracker:
         ) / 1_000_000
 
     def check(self, estimated_usd: float) -> None:
-        """Raise :class:`BudgetExceededError` if the next call could exceed a cap."""
+        """Raise :class:`BudgetExceededError` if the next call could exceed a cap, counting the
+        calls in flight."""
+        estimated_usd += self.reserved_usd
         for label, spent, cap in (
             ("total", self.spent_usd, self.budget_usd),
             ("per-run", self.run_usd, self.run_budget_usd),
@@ -86,27 +91,41 @@ class CostTracker:
                     f"> {cap:.2f} USD"
                 )
 
+    @contextmanager
+    def reserve(self, estimated_usd: float) -> Iterator[None]:
+        """Check the budget and hold ``estimated_usd`` while a call is in flight, so that
+        concurrent calls cannot exceed a cap together."""
+        with self._lock:
+            self.check(estimated_usd)
+            self.reserved_usd += estimated_usd
+        try:
+            yield
+        finally:
+            with self._lock:
+                self.reserved_usd -= estimated_usd
+
     def record(
         self, model: str, input_tokens: int, output_tokens: int, *, free: bool = False
     ) -> float:
         """Add one call and return its cost (0 when ``free``; the list price is logged anyway)."""
         list_price = self.estimate(model, input_tokens, output_tokens)
         cost = 0.0 if free else list_price
-        self.spent_usd += cost
-        self.run_usd += cost
-        self.calls += 1
-        if self.ledger_path is not None:
-            self.ledger_path.parent.mkdir(parents=True, exist_ok=True)
-            entry = {
-                "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                "model": model,
-                "input_tokens": input_tokens,
-                "output_tokens": output_tokens,
-                "cost_usd": cost,
-                "list_price_usd": list_price,
-            }
-            with self.ledger_path.open("a", encoding="utf-8") as f:
-                f.write(json.dumps(entry) + "\n")
+        with self._lock:
+            self.spent_usd += cost
+            self.run_usd += cost
+            self.calls += 1
+            if self.ledger_path is not None:
+                self.ledger_path.parent.mkdir(parents=True, exist_ok=True)
+                entry = {
+                    "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                    "model": model,
+                    "input_tokens": input_tokens,
+                    "output_tokens": output_tokens,
+                    "cost_usd": cost,
+                    "list_price_usd": list_price,
+                }
+                with self.ledger_path.open("a", encoding="utf-8") as f:
+                    f.write(json.dumps(entry) + "\n")
         return cost
 
 

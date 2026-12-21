@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -10,8 +11,10 @@ from vimath_rag.generation.llm import (
     CachedLLMClient,
     GeminiClient,
     LLMResponse,
+    LLMResponseError,
     LLMUnavailableError,
     Message,
+    OpenAIClient,
     cache_key,
 )
 from vimath_rag.ingest.vlm_ocr import ocr_page, strip_code_fence
@@ -120,3 +123,47 @@ def test_gemini_client_wraps_network_and_api_errors() -> None:
         client._client = Failing(exc)
         with pytest.raises(LLMUnavailableError):
             client.generate([Message("user", "hi")])
+
+
+class FakeResponses:
+    """Stands in for ``openai.OpenAI().responses``."""
+
+    def __init__(self, status: str = "completed") -> None:
+        self.responses = self
+        self.status = status
+        self.params: dict = {}
+
+    def create(self, **params: object) -> SimpleNamespace:
+        self.params = params
+        return SimpleNamespace(
+            output_text="ok",
+            status=self.status,
+            incomplete_details=SimpleNamespace(reason="max_output_tokens"),
+            usage=SimpleNamespace(input_tokens=7, output_tokens=3),
+        )
+
+
+def test_openai_client_request_and_errors(tmp_path: Path) -> None:
+    pytest.importorskip("openai")
+    image = tmp_path / "p.png"
+    image.write_bytes(b"1")
+    client = OpenAIClient("m", reasoning_effort="low", image_detail="original")
+    client._client = FakeResponses()
+    response = client.generate([Message("user", "hi", images=(image,))])
+    assert (response.text, response.input_tokens, response.output_tokens) == ("ok", 7, 3)
+    params = client._client.params
+    assert params["store"] is False
+    assert "temperature" not in params
+    assert params["input"][0]["content"][0]["detail"] == "original"
+
+    client._client = FakeResponses(status="incomplete")
+    with pytest.raises(LLMResponseError, match="max_output_tokens"):
+        client.generate([Message("user", "hi")])
+
+
+def test_calls_in_flight_count_against_the_budget() -> None:
+    tracker = CostTracker(PRICES, budget_usd=1.0)
+    with tracker.reserve(0.6), pytest.raises(BudgetExceededError), tracker.reserve(0.6):
+        pass
+    with tracker.reserve(0.6):  # released after the block above
+        pass

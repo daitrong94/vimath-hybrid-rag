@@ -21,6 +21,20 @@ llm:
     api_key_env: GEMINI_API_KEY
     thinking_level: LOW
     free_tier: true # set to false if billing is enabled for the key
+  # OpenAI candidates for OCR, compared by scripts/ocr_spike.py.
+  ocr_gpt6_luna: &openai_ocr
+    backend: openai
+    model: gpt-6-luna
+    api_key_env: OPENAI_API_KEY
+    reasoning_effort: low
+    image_detail: original
+  ocr_gpt56_luna: { <<: *openai_ocr, model: gpt-5.6-luna }
+  ocr_gpt54_mini: { <<: *openai_ocr, model: gpt-5.4-mini }
+  ocr_gpt41_mini: # shut down by OpenAI on 2027-01-14; no reasoning, no `original` detail
+    backend: openai
+    model: gpt-4.1-mini
+    api_key_env: OPENAI_API_KEY
+    image_detail: high
   final: # final benchmark runs (GPT or Claude)
     backend: TBD # openai | anthropic
     model: TBD
@@ -48,6 +62,11 @@ prices_usd_per_mtok:
   # https://aistudio.google.com/docs/pricing, read 2026-12-21. The current price is 0.75 / 3.75
   # until 2026-12-31; the 2027 price is used here so that the budget check stays conservative.
   gemini-3.8-flash: { input: 1.50, output: 7.50 }
+  # https://developers.openai.com/api/docs/pricing, read 2026-12-21 (standard tier).
+  gpt-6-luna: { input: 0.10, output: 0.50 }
+  gpt-5.6-luna: { input: 0.20, output: 1.20 }
+  gpt-5.4-mini: { input: 0.75, output: 4.50 }
+  gpt-4.1-mini: { input: 0.40, output: 1.60 }
 
 cache:
   enabled: true

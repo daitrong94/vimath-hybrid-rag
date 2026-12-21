@@ -92,16 +92,15 @@ data/raw/{file}.pdf
 
 Ngưỡng ban đầu trong `configs/corpus.yaml: probe` chỉ là phỏng đoán, cần hiệu chỉnh trên PDF thật.
 
-### 3.2 Convert (Colab T4)
+### 3.2 Convert (OCR bằng mô hình đọc ảnh)
 
-- Ngay cả với PDF có lớp văn bản, công thức thường bị vỡ (ký tự rời, font ký hiệu), nên mặc định OCR mọi trang bằng Marker hoặc MinerU; lớp văn bản (nếu tốt) dùng để đối chiếu dấu tiếng Việt. `g6v1` không có lớp văn bản nên bắt buộc OCR.
-- **Công cụ trên Colab T4** (theo README marker-pdf 2.2.0 và mineru 4.2.3, đọc ngày 24/11/2026):
-  - Marker: chế độ GPU (`balanced`, `vllm`) chạy VLM qua vLLM trong Docker, Colab không hỗ trợ, nên dùng `--mode fast` (OCR bằng ONNX) kèm `--force_ocr`. Có thể thử `balanced` sau nếu tự dựng server suy luận (`SURYA_INFERENCE_URL`).
-  - MinerU: lệnh độc lập `mineru-kit parse <pdf> -o <md> --tier basic|standard`. Colab miễn phí (khoảng 12 GB RAM) hợp với `basic`; `standard` khuyến nghị ≥ 16 GB RAM. Tắt telemetry bằng `MINERU_TELEMETRY_DISABLED=1`.
-  - **Không dùng** `marker --use_llm` hay `mineru --remote`: cả hai gửi trang SGK tới dịch vụ bên thứ ba.
-- **Thử nghiệm OCR (tuần 1):** `scripts/ocr_spike.py` + `notebooks/colab_ocr_spike.ipynb`, 11 trang mẫu của `g6v1` (danh sách trong `configs/corpus.yaml: ocr_spike`), ở ảnh gốc và ảnh phóng 2×. Tiêu chí chấm tay (0–2) trong `scores.csv`: (1) đúng dấu tiếng Việt, (2) đúng LaTeX, (3) giữ cấu trúc Chương/Bài/mục, (4) bảng; kèm thời gian mỗi trang và các chỉ số tự động trong `summary.json` (tỉ lệ chữ có dấu, số công thức, số lần còn watermark). Khi có Toán 8 hoặc 9 cần thử thêm vài trang nhiều công thức. Kết quả chọn `ocr.backend`: `TBD`.
-- Đầu ra: `data/processed/md/{book_id}.md` có mốc `<!-- page: N -->`, kèm `{book_id}.manifest.json` (công cụ, phiên bản, lệnh chạy, thời gian).
-- Giấy phép (theo PyPI và README, kiểm tra 22–24/11/2026): mã nguồn `marker-pdf` 2.x là Apache-2.0, trọng số mô hình dùng giấy phép AI Pubs Open Rail-M sửa đổi (miễn phí cho nghiên cứu và mục đích cá nhân); `mineru` 4.x dùng giấy phép riêng (MinerU Open Source License). Không dùng PyMuPDF trong package (AGPL-3.0); dùng pypdfium2.
+`uv run --extra ingest --extra llm python scripts/build_corpus.py --stage convert --books g6v1 --max-usd 0.5`
+
+- PDF chỉ là ảnh nên phải OCR toàn bộ. Mỗi trang được gửi tới `gpt-6-luna` qua API OpenAI (`configs/corpus.yaml: ocr.vlm`, prompt `ocr-v1`), 8 trang cùng lúc, có cache và giới hạn chi phí. Chạy lại chỉ gửi các trang còn thiếu.
+- **Cách chọn:** so sánh Marker, MinerU, Gemini 3.8 Flash và 4 model OpenAI trên các trang mẫu, xem [kết quả so sánh](../results/tables/ocr_comparison_g6v1.md). Marker `fast` hỏng số mũ, MinerU `basic` mất chữ có dấu, Gemini miễn phí chỉ cho 20 lượt mỗi ngày.
+- Đầu ra: `data/processed/md/{book_id}.md` có mốc `<!-- page: N -->`, kèm `{book_id}.manifest.json` (model, prompt, thời gian, token từng trang, trang lỗi). Chi phí mỗi lần chạy ghi vào `results/tables/ocr_runs.csv`.
+- **Hạn chế đã biết:** model có thể ghi sai hoặc thêm số bài, số chương (6 trang ở `g6v1`), nên ranh giới chương/bài phải lấy từ mục lục. Mô tả hình `[Hình: …]` do model viết, không phải nội dung SGK.
+- **Bên thứ ba:** ảnh trang được gửi tới nhà cung cấp mô hình (Google: 20 trang ở gói miễn phí; OpenAI: cả `g6v1`), do người thực hiện quyết định ngày 21/12/2026. Theo tài liệu của OpenAI, dữ liệu API mặc định không dùng để huấn luyện; request đặt `store=False`. Trang bản quyền của sách (PDF tr. 125) ghi không được sao chép, lưu trữ khi chưa có văn bản cho phép của NXB, nên cần nêu rõ cách dùng dữ liệu này với giảng viên và trong báo cáo.
 
 ### 3.3 Normalize
 
