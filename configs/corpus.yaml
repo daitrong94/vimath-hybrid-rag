@@ -13,19 +13,17 @@ paths:
 
 # "Kết nối tri thức với cuộc sống" - Toán 6-9, Tập 1 + Tập 2.
 # printed_page_offset = pdf_page - printed_page (used for citations); toc_pages = PDF pages of the
-# table of contents; skip_pages = pages to ignore. The first two are needed for the chunk stage.
-# The four Tập 2 files downloaded on 2026-12-21 are INCOMPLETE: they stop near the middle of the
-# book and jump to the back cover (skipped here). Remove skip_pages after replacing the files.
-# g6v1 (checked 2026-11-24): image-only PDF, 126 pages of 1094x1536 px, offset 1.
+# table of contents; skip_pages (optional) = pages to ignore. The first two are needed for the chunk
+# stage. All files are image-only (1094x1536 px pages) and complete (checked 2026-12-21).
 books:
   - { book_id: g6v1, grade: 6, volume: 1, file: toan6_tap1.pdf, printed_page_offset: 1, toc_pages: [5] }
-  - { book_id: g6v2, grade: 6, volume: 2, file: toan6_tap2.pdf, printed_page_offset: 1, toc_pages: [4], skip_pages: [58] }
+  - { book_id: g6v2, grade: 6, volume: 2, file: toan6_tap2.pdf, printed_page_offset: 1, toc_pages: [4] }
   - { book_id: g7v1, grade: 7, volume: 1, file: toan7_tap1.pdf, printed_page_offset: 1, toc_pages: [5] }
-  - { book_id: g7v2, grade: 7, volume: 2, file: toan7_tap2.pdf, printed_page_offset: 1, toc_pages: [4], skip_pages: [60] }
+  - { book_id: g7v2, grade: 7, volume: 2, file: toan7_tap2.pdf, printed_page_offset: 1, toc_pages: [4] }
   - { book_id: g8v1, grade: 8, volume: 1, file: toan8_tap1.pdf, printed_page_offset: 2, toc_pages: [6] }
-  - { book_id: g8v2, grade: 8, volume: 2, file: toan8_tap2.pdf, printed_page_offset: 2, toc_pages: [5], skip_pages: [73] }
+  - { book_id: g8v2, grade: 8, volume: 2, file: toan8_tap2.pdf, printed_page_offset: 1, toc_pages: [4] }
   - { book_id: g9v1, grade: 9, volume: 1, file: toan9_tap1.pdf, printed_page_offset: 2, toc_pages: [6] }
-  - { book_id: g9v2, grade: 9, volume: 2, file: toan9_tap2.pdf, printed_page_offset: 1, toc_pages: [4], skip_pages: [68] }
+  - { book_id: g9v2, grade: 9, volume: 2, file: toan9_tap2.pdf, printed_page_offset: 1, toc_pages: [4] }
 
 probe:
   # Initial guesses - calibrate on the first PDFs.
@@ -127,12 +125,12 @@ chunking:
   # Type of an unlabelled knowledge box: first matching rule wins (default: explanation). `text` is
   # searched in the box, `section` in the title of the section the box is printed in.
   box_rules:
-    - {type: explanation, text: ['^\W*(Mục tiêu|Phương pháp|Phân tích (?!đa thức)|Vì |Bỏ dấu ngoặc|Trên Hình|Cách )']}
+    - {type: explanation, text: ['^\W*(Mục tiêu|Phương pháp|Phân tích (?!đa thức)|Chứng minh định l|Vì |Bỏ dấu ngoặc|Trên Hình|Cách )']}
     - type: formula
       text:
         - '^\W*(Diện tích|Chu vi|Thể tích|Công thức)'
-        - 'Tính biệt thức'
-        - '^(?:\\[a-z]+|[^\W\d](?![^\W\d])|\W|\d){1,40}?=' # opens with an identity: "(A+B)^2 = ..."
+        - 'Tính biệt thức|^\W*Ta có công thức'
+        - '^(?:\\text\{[^}]*\}|\\[a-z]+|[^\W\d](?![^\W\d])|\W|\d){1,40}?=' # opens with an identity: "(A+B)^2 = ..."
     - type: theorem
       text:
         - '^\W*(Định l[íý]|Tính chất|Quy tắc|Hệ quả|Muốn |Khi nhân |Khi chia |Khi bỏ )'
@@ -141,6 +139,7 @@ chunking:
         - 'chỉ những số đó'
         - '^\W*(Các bước|Để tìm|Để quy đồng|Tìm ước|Tìm bội)'
         - '^\W*(Nếu hai số có tổng|Xét phương trình .{0,60}Nếu a ?\+ ?b ?\+ ?c)'
+        - 'đồng quy tại|cùng đi qua một điểm|có tâm là'
         - 'chia hết cho đơn thức|là phép chia hết và ta có|k biến cố đồng khả năng'
     - type: definition
       text:
@@ -150,6 +149,7 @@ chunking:
         - 'ta (còn )?(nói|gọi|có phép)'
         - 'kí hiệu'
         - '^\W*[\w\s]{3,60} là (?!một đường)'
+        - 'là góc (vuông|nhọn|tù)'
         - 'là (hình gồm|tập hợp tất cả|điều kiện của biến)'
         - '^\W*Hai tam giác .{0,60} bằng nhau nếu'
     - {type: formula, section: ['^Công thức', 'hằng đẳng thức']}
@@ -160,7 +160,7 @@ chunking:
         - '^(Nhận biết tính chất|Tính lu[ỹỷ] th[ừu]a|Tỉ số lượng giác của hai góc)'
     - type: theorem
       text:
-        - '^\W*(Nếu |Trong (một |hai )?(tam giác|đường tròn|hình|phân số))'
+        - '^\W*(Nếu |Trong (một |hai |các )?(tam giác|tứ giác|đường tròn|đường xiên|hình|phân số))'
         - '^\W*(Khi (cộng|tính|chuyển) |(Cộng|Trừ|Nhân|Chia) hai số|Ta có thể (cộng|nhân))'
         - '^\W*(Hai góc|Hai đường thẳng|Tổng ba góc) .{0,90}(bằng|song song|cắt nhau)'
         - '^\W*(Với (ba|các|hai) |Với A, B|Đồ thị của hàm số)'

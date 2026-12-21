@@ -1,7 +1,7 @@
 # Dữ liệu
 
 > Mô tả nguồn dữ liệu, chính sách bản quyền, quy trình xử lý, lược đồ chunk, golden set và đồ thị kiến thức.
-> Các thống kê (số trang, số chunk, …) chỉ được ghi sau khi chạy pipeline; hiện tại là `TBD`.
+> Các thống kê (số trang, số chunk, …) chỉ được ghi sau khi chạy pipeline; mục chưa chạy ghi `TBD`.
 
 ## 1. Nguồn dữ liệu
 
@@ -12,18 +12,18 @@ Bộ *Kết nối tri thức với cuộc sống* (NXB Giáo dục Việt Nam), 
 | `book_id` | Sách | File trong `data/raw/` | Trạng thái | `printed_page_offset` |
 |---|---|---|---|---|
 | `g6v1` | Toán 6 – Tập 1 | `toan6_tap1.pdf` | đủ, 126 trang | 1 |
-| `g6v2` | Toán 6 – Tập 2 | `toan6_tap2.pdf` | ⚠️ file thiếu phần cuối, 58 trang | 1 |
+| `g6v2` | Toán 6 – Tập 2 | `toan6_tap2.pdf` | đủ, 114 trang | 1 |
 | `g7v1` | Toán 7 – Tập 1 | `toan7_tap1.pdf` | đủ, 122 trang | 1 |
-| `g7v2` | Toán 7 – Tập 2 | `toan7_tap2.pdf` | ⚠️ file thiếu phần cuối, 60 trang | 1 |
+| `g7v2` | Toán 7 – Tập 2 | `toan7_tap2.pdf` | đủ, 118 trang | 1 |
 | `g8v1` | Toán 8 – Tập 1 | `toan8_tap1.pdf` | đủ, 127 trang | 2 |
-| `g8v2` | Toán 8 – Tập 2 | `toan8_tap2.pdf` | ⚠️ file thiếu phần cuối, 73 trang | 2 |
+| `g8v2` | Toán 8 – Tập 2 | `toan8_tap2.pdf` | đủ, 142 trang | 1 |
 | `g9v1` | Toán 9 – Tập 1 | `toan9_tap1.pdf` | đủ, 123 trang | 2 |
-| `g9v2` | Toán 9 – Tập 2 | `toan9_tap2.pdf` | ⚠️ file thiếu phần cuối, 68 trang | 1 |
+| `g9v2` | Toán 9 – Tập 2 | `toan9_tap2.pdf` | đủ, 134 trang | 1 |
 
 - Pipeline xử lý được cả PDF có lớp văn bản lẫn PDF ảnh (mục 3).
 - `printed_page_offset` = số trang PDF − số trang in trong sách, dùng để trích dẫn đúng số trang.
 - Cả 8 file đều chỉ là ảnh trang 1094×1536 px, không có lớp chữ.
-- ⚠️ **Bốn file Tập 2 thiếu khoảng nửa sau của sách**: thiếu 28 trong 151 bài của bộ sách (lớp 6: Bài 36–43; lớp 7: 31–37; lớp 8: 33–39; lớp 9: 27–32). Cần tải lại bản đầy đủ. Chi tiết: [kết quả OCR](../results/tables/ocr_full_corpus.md).
+- Khi thay file PDF, bước convert tự render lại ảnh trang (so mã băm của file), nhưng phải kiểm tra lại `printed_page_offset` và `toc_pages`: bản Toán 8 – Tập 2 tải lại có ít hơn một trang lót.
 
 **Kết quả kiểm tra `g6v1` (24/11/2026):**
 
@@ -123,7 +123,7 @@ Kiểu đặt dấu thanh (`luỹ`/`lũy`), biến thể i/y và viết công th
 - Bong bóng lời thoại được giữ trong chunk mà nó đi kèm, mở đầu bằng "Ghi chú:".
 - Đầu ra: `data/processed/chunks/{book_id}.jsonl` và `chunks.jsonl` (gộp mọi cuốn).
 
-**Corpus v1 (chạy 21/12/2026):** 8 tập, 757 trang, **3.389 chunk**: 1.790 bài tập, 725 giải thích, 453 ví dụ, 144 định nghĩa, 137 định lí/quy tắc, 123 phần mở đầu bài (`other`), 17 công thức. Có nội dung của 123/151 bài học. Bảng theo từng tập và các bước kiểm tra: [ocr_full_corpus.md](../results/tables/ocr_full_corpus.md).
+**Corpus v1 (chạy 21/12/2026):** 8 tập, 1.006 trang, **4.247 chunk**: 2.225 bài tập, 970 giải thích, 541 ví dụ, 160 định lí/quy tắc, 172 định nghĩa, 151 phần mở đầu bài (`other`), 28 công thức. Có nội dung của cả 151 bài học. Bảng theo từng tập và các bước kiểm tra: [ocr_full_corpus.md](../results/tables/ocr_full_corpus.md).
 
 ## 4. Lược đồ chunk
 

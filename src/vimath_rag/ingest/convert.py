@@ -28,7 +28,7 @@ from vimath_rag.generation.llm import (
     LLMUnavailableError,
 )
 from vimath_rag.generation.prompts import OCR_PROMPT_VERSION
-from vimath_rag.ingest.pdf_pages import page_count, render_page_png
+from vimath_rag.ingest.pdf_pages import render_book_pages
 from vimath_rag.ingest.vlm_ocr import ocr_page
 
 Backend = Literal["vlm", "text_layer", "marker", "mineru"]
@@ -104,11 +104,9 @@ def convert_with_llm(
     pages are listed in the manifest and left out of the Markdown; after
     ``max_consecutive_failures`` API failures (e.g. daily quota used up) the rest is skipped.
     """
-    n_pages = page_count(pdf_path)
-    images = {p: pages_dir / book_id / f"p{p:03d}.png" for p in range(1, n_pages + 1)}
-    for page, image in images.items():  # before the threads start: pdfium is not thread-safe
-        if not image.exists():
-            render_page_png(pdf_path, page, image)
+    # Before the threads start: pdfium is not thread-safe.
+    images = render_book_pages(pdf_path, pages_dir / book_id)
+    n_pages = len(images)
 
     results: dict[int, LLMResponse] = {}
     failed: dict[int, str] = {}

@@ -26,7 +26,6 @@ Kế hoạch ban đầu (hạn 03/01/2027, golden set 160 câu) bị trễ kho�
 - [x] OCR, sửa lỗi, tách chunk Toán 6 – Tập 1
 - [x] Độ đo truy hồi, BM25, `run_eval.py` phần truy hồi, công cụ tìm chunk (`scripts/search.py`)
 - [x] OCR và tách chunk 7 tập còn lại ([kết quả](../results/tables/ocr_full_corpus.md))
-- [ ] **Tải lại 4 file Tập 2** (file hiện có thiếu 28 bài cuối), OCR phần thiếu
 - [ ] Rà lỗi OCR 7 tập: ưu tiên định nghĩa, định lí, công thức và các chunk dùng trong golden set
 - [ ] Golden set: 24 câu lớp 6
 

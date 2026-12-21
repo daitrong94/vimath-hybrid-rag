@@ -4,8 +4,10 @@ Requires the ``ingest`` extra (pypdfium2, Pillow); both are imported lazily.
 Page numbers are 1-based PDF page indices throughout.
 """
 
+import hashlib
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 
 def _check_pages(pages: Sequence[int], n_pages: int) -> None:
@@ -61,15 +63,43 @@ def extract_pages(src: Path, pages: Sequence[int], dst: Path, *, scale: float = 
     return dst
 
 
-def render_page_png(src: Path, page: int, dst: Path, *, scale: float = 1.0) -> Path:
-    """Render one page of ``src`` to a PNG file ``dst`` (for visual review)."""
+def _native_scale(page: Any) -> float:
+    """Scale that renders a scanned page at the resolution of its image (1.0 when they agree)."""
+    widths = [obj.get_px_size()[0] for obj in page.get_objects() if hasattr(obj, "get_px_size")]
+    scale = max(widths, default=0) / page.get_width()
+    return scale if scale > 1.05 else 1.0
+
+
+def render_page_png(src: Path, page: int, dst: Path, *, scale: float | None = 1.0) -> Path:
+    """Render one page of ``src`` to a PNG file ``dst``; ``scale=None`` keeps the scan resolution."""
     import pypdfium2 as pdfium
 
     pdf = pdfium.PdfDocument(src)
     try:
         _check_pages([page], len(pdf))
         dst.parent.mkdir(parents=True, exist_ok=True)
-        pdf[page - 1].render(scale=scale).to_pil().save(dst)
+        pdf_page = pdf[page - 1]
+        factor = _native_scale(pdf_page) if scale is None else scale
+        pdf_page.render(scale=factor).to_pil().save(dst)
     finally:
         pdf.close()
     return dst
+
+
+def render_book_pages(src: Path, out_dir: Path) -> dict[int, Path]:
+    """Render every page of ``src`` to ``out_dir/p001.png``...; return ``{page: image}``.
+
+    Existing images are reused only while the PDF is the same file: ``source.sha256`` records it, so
+    replacing a PDF by a better copy never leaves images of the old one behind.
+    """
+    images = {p: out_dir / f"p{p:03d}.png" for p in range(1, page_count(src) + 1)}
+    stamp = out_dir / "source.sha256"
+    digest = hashlib.sha256(src.read_bytes()).hexdigest()
+    if not stamp.exists() or stamp.read_text(encoding="utf-8").strip() != digest:
+        for old in out_dir.glob("p[0-9]*.png"):
+            old.unlink()
+    for page, image in images.items():
+        if not image.exists():
+            render_page_png(src, page, image, scale=None)
+    stamp.write_text(digest + "\n", encoding="utf-8")
+    return images
