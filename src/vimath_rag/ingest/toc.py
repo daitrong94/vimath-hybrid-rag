@@ -15,6 +15,7 @@ _ENTRY_RE = re.compile(r"^(.+?)[\s.…·—–\-|]+(\d{1,3})\s*\|?$")
 _LESSON_RE = re.compile(r"^Bài\s+(\d+)\s*\.\s*(.+)$", re.IGNORECASE)
 _PRACTICE_RE = re.compile(r"^Luyện tập chung", re.IGNORECASE)
 _REVIEW_RE = re.compile(r"^Bài tập cuối chương", re.IGNORECASE)
+_YEAR_REVIEW_RE = re.compile(r"^Bài tập ôn tập cuối năm", re.IGNORECASE)
 _BACK_MATTER_RE = re.compile(r"^(Bảng|Mục lục|Lời|Hướng dẫn sử dụng)", re.IGNORECASE)
 
 
@@ -22,7 +23,7 @@ _BACK_MATTER_RE = re.compile(r"^(Bảng|Mục lục|Lời|Hướng dẫn sử d�
 class Unit:
     """One entry of the table of contents, with its PDF page range."""
 
-    unit_id: str  # e.g. "g6-b10", "g6-c02-ltc1", "g6-c02-btcc", "g6-v1-tn1"
+    unit_id: str  # e.g. "g6-b10", "g6-c02-ltc1", "g6-c02-btcc", "g6-otcn", "g6-v1-tn1"
     kind: str  # lesson | practice | review | experiential | back_matter
     title: str
     chapter: int | None
@@ -80,6 +81,10 @@ def parse_toc(
             unit = replace(unit, kind="practice")
         elif _REVIEW_RE.match(title):
             unit = replace(unit, kind="review", unit_id=f"g{grade}-c{chapter:02d}-btcc")
+        elif _YEAR_REVIEW_RE.match(title):
+            unit = replace(
+                unit, kind="review", unit_id=f"g{grade}-otcn", chapter=None, chapter_title=None
+            )
         elif experiential:
             unit = replace(unit, kind="experiential")
         else:

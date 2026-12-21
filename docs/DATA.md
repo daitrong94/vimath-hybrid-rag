@@ -11,17 +11,19 @@ Bộ *Kết nối tri thức với cuộc sống* (NXB Giáo dục Việt Nam), 
 
 | `book_id` | Sách | File trong `data/raw/` | Trạng thái | `printed_page_offset` |
 |---|---|---|---|---|
-| `g6v1` | Toán 6 – Tập 1 | `toan6_tap1.pdf` | đã tải 24/11: toàn ảnh (không có lớp chữ), 126 trang, 1094×1536 px | 1 |
-| `g6v2` | Toán 6 – Tập 2 | `toan6_tap2.pdf` | chưa tải | `TBD` |
-| `g7v1` | Toán 7 – Tập 1 | `toan7_tap1.pdf` | chưa tải | `TBD` |
-| `g7v2` | Toán 7 – Tập 2 | `toan7_tap2.pdf` | chưa tải | `TBD` |
-| `g8v1` | Toán 8 – Tập 1 | `toan8_tap1.pdf` | chưa tải | `TBD` |
-| `g8v2` | Toán 8 – Tập 2 | `toan8_tap2.pdf` | chưa tải | `TBD` |
-| `g9v1` | Toán 9 – Tập 1 | `toan9_tap1.pdf` | chưa tải | `TBD` |
-| `g9v2` | Toán 9 – Tập 2 | `toan9_tap2.pdf` | chưa tải | `TBD` |
+| `g6v1` | Toán 6 – Tập 1 | `toan6_tap1.pdf` | đủ, 126 trang | 1 |
+| `g6v2` | Toán 6 – Tập 2 | `toan6_tap2.pdf` | ⚠️ file thiếu phần cuối, 58 trang | 1 |
+| `g7v1` | Toán 7 – Tập 1 | `toan7_tap1.pdf` | đủ, 122 trang | 1 |
+| `g7v2` | Toán 7 – Tập 2 | `toan7_tap2.pdf` | ⚠️ file thiếu phần cuối, 60 trang | 1 |
+| `g8v1` | Toán 8 – Tập 1 | `toan8_tap1.pdf` | đủ, 127 trang | 2 |
+| `g8v2` | Toán 8 – Tập 2 | `toan8_tap2.pdf` | ⚠️ file thiếu phần cuối, 73 trang | 2 |
+| `g9v1` | Toán 9 – Tập 1 | `toan9_tap1.pdf` | đủ, 123 trang | 2 |
+| `g9v2` | Toán 9 – Tập 2 | `toan9_tap2.pdf` | ⚠️ file thiếu phần cuối, 68 trang | 1 |
 
 - Pipeline xử lý được cả PDF có lớp văn bản lẫn PDF ảnh (mục 3).
-- `printed_page_offset` = số trang PDF − số trang in trong sách, dùng để trích dẫn đúng số trang. Xác định khi có PDF.
+- `printed_page_offset` = số trang PDF − số trang in trong sách, dùng để trích dẫn đúng số trang.
+- Cả 8 file đều chỉ là ảnh trang 1094×1536 px, không có lớp chữ.
+- ⚠️ **Bốn file Tập 2 thiếu khoảng nửa sau của sách**: thiếu 28 trong 151 bài của bộ sách (lớp 6: Bài 36–43; lớp 7: 31–37; lớp 8: 33–39; lớp 9: 27–32). Cần tải lại bản đầy đủ. Chi tiết: [kết quả OCR](../results/tables/ocr_full_corpus.md).
 
 **Kết quả kiểm tra `g6v1` (24/11/2026):**
 
@@ -39,7 +41,7 @@ Bộ *Kết nối tri thức với cuộc sống* (NXB Giáo dục Việt Nam), 
 
 ### 1.3 Câu hỏi đánh giá
 
-- **Golden set tự xây dựng** (160 câu), xem mục 5.
+- **Golden set tự xây dựng** (96 câu), xem mục 5.
 - **DHMATH (Hugging Face, tùy chọn):** lọc các bài phần THCS để bổ sung câu hỏi dạng vận dụng. `TBD`: mã dataset chính xác, giấy phép, cách lọc. Chỉ dùng nếu giấy phép cho phép; ghi `source: "dhmath"`.
 
 ## 2. Chính sách bản quyền
@@ -99,8 +101,8 @@ Ngưỡng ban đầu trong `configs/corpus.yaml: probe` chỉ là phỏng đoán
 - PDF chỉ là ảnh nên phải OCR toàn bộ. Mỗi trang được gửi tới `gpt-6-luna` qua API OpenAI (`configs/corpus.yaml: ocr.vlm`, prompt `ocr-v2`), nhiều trang cùng lúc, có cache và giới hạn chi phí. Chạy lại chỉ gửi các trang còn thiếu.
 - **Cách chọn:** so sánh Marker, MinerU, Gemini 3.8 Flash và 4 model OpenAI trên các trang mẫu, xem [kết quả so sánh](../results/tables/ocr_comparison_g6v1.md). Marker `fast` hỏng số mũ, MinerU `basic` mất chữ có dấu, Gemini miễn phí chỉ cho 20 lượt mỗi ngày.
 - Đầu ra: `data/processed/md/{book_id}.md` có mốc `<!-- page: N -->`, kèm `{book_id}.manifest.json` (model, prompt, thời gian, token từng trang, trang lỗi). Chi phí mỗi lần chạy ghi vào `results/tables/ocr_runs.csv`.
-- **Hạn chế đã biết:** model đôi khi đọc sai từ hoặc nhầm dấu chia hết `⋮` với dấu chia `:`, nên mỗi cuốn cần một file sửa lỗi (mục 3.3).
-- **Bên thứ ba:** ảnh trang được gửi tới nhà cung cấp mô hình (Google: 20 trang ở gói miễn phí; OpenAI: cả `g6v1`), do người thực hiện quyết định ngày 21/12/2026. Theo tài liệu của OpenAI, dữ liệu API mặc định không dùng để huấn luyện; request đặt `store=False`. Trang bản quyền của sách (PDF tr. 125) ghi không được sao chép, lưu trữ khi chưa có văn bản cho phép của NXB, nên cần nêu rõ cách dùng dữ liệu này với giảng viên và trong báo cáo.
+- **Hạn chế đã biết:** model đôi khi đọc sai từ hoặc nhầm dấu chia hết `⋮` với dấu chia `:`, nên mỗi cuốn cần một file sửa lỗi (mục 3.3). Hiện mới có file cho `g6v1`; 7 tập còn lại chưa rà từng từ.
+- **Bên thứ ba:** ảnh trang được gửi tới nhà cung cấp mô hình (Google: 20 trang ở gói miễn phí; OpenAI: cả 8 tập), do người thực hiện quyết định ngày 21/12/2026. Theo tài liệu của OpenAI, dữ liệu API mặc định không dùng để huấn luyện; request đặt `store=False`. Trang bản quyền của sách (PDF tr. 125) ghi không được sao chép, lưu trữ khi chưa có văn bản cho phép của NXB, nên cần nêu rõ cách dùng dữ liệu này với giảng viên và trong báo cáo.
 
 ### 3.3 Sửa lỗi và chuẩn hóa
 
@@ -115,13 +117,13 @@ Kiểu đặt dấu thanh (`luỹ`/`lũy`), biến thể i/y và viết công th
 
 ### 3.4 Chunk
 
-- **Chương và bài lấy từ mục lục** (`toc_pages` trong config, `ingest/toc.py`), không lấy từ tiêu đề trang. Script dừng nếu số bài không liên tục hoặc chương sai thứ tự. Bỏ bảng tra cứu, bảng giải thích thuật ngữ và trang xuất bản.
+- **Chương và bài lấy từ mục lục** (`toc_pages` trong config, `ingest/toc.py`), không lấy từ tiêu đề trang. Script dừng nếu số bài không liên tục hoặc chương sai thứ tự, và cảnh báo các bài có trong mục lục nhưng không có nội dung. Bỏ bảng tra cứu, bảng giải thích thuật ngữ và trang xuất bản.
 - Trong mỗi bài, nhãn in đậm ("Ví dụ 1", "HĐ2", "3.14") và khung màu quyết định ranh giới. Mỗi định nghĩa, định lí, ví dụ (kèm lời giải), bài tập là một chunk; các đoạn giải thích liền nhau trong cùng mục được gộp tới `max_chars`.
-- Khung kiến thức không có nhãn được phân loại bằng mẫu câu (`box_markers`): công thức, quy tắc/tính chất (`theorem`), định nghĩa; còn lại là `explanation`. Đây là quy tắc heuristic, có thể phân loại chưa đúng một số khung.
+- Khung kiến thức không có nhãn được phân loại bằng `box_rules`: xét mẫu câu trong khung, rồi đến tiêu đề mục ("Định lí Thalès", "Dấu hiệu nhận biết…"), để gán công thức, quy tắc/tính chất (`theorem`) hoặc định nghĩa; còn lại là `explanation`. Đây là quy tắc heuristic, có thể phân loại chưa đúng một số khung.
 - Bong bóng lời thoại được giữ trong chunk mà nó đi kèm, mở đầu bằng "Ghi chú:".
 - Đầu ra: `data/processed/chunks/{book_id}.jsonl` và `chunks.jsonl` (gộp mọi cuốn).
 
-**`g6v1` (corpus v1, chạy 21/12/2026):** 40 đơn vị trong mục lục, 660 chunk: 364 bài tập, 151 giải thích, 71 ví dụ, 27 định lí/quy tắc, 23 định nghĩa, 22 phần mở đầu bài (`other`), 2 công thức. Đủ 233 bài tập có số.
+**Corpus v1 (chạy 21/12/2026):** 8 tập, 757 trang, **3.389 chunk**: 1.790 bài tập, 725 giải thích, 453 ví dụ, 144 định nghĩa, 137 định lí/quy tắc, 123 phần mở đầu bài (`other`), 17 công thức. Có nội dung của 123/151 bài học. Bảng theo từng tập và các bước kiểm tra: [ocr_full_corpus.md](../results/tables/ocr_full_corpus.md).
 
 ## 4. Lược đồ chunk
 
@@ -214,8 +216,8 @@ Ví dụ:
 
 ### 5.2 Quy mô và phân bố
 
-- **160 câu = 4 lớp × 4 loại × 10 câu.**
-- Chia mỗi ô (lớp × loại) thành 2 câu `dev` + 8 câu `test`, tức **32 dev / 128 test**. Chỉ tinh chỉnh (prompt, trọng số RRF, ngưỡng, …) trên `dev`; báo cáo kết quả trên `test`.
+- **96 câu = 4 lớp × 4 loại × 6 câu** (giảm từ 160 câu ngày 21/12/2026 theo tiến độ).
+- Chia mỗi ô (lớp × loại) thành 2 câu `dev` + 4 câu `test`, tức **32 dev / 64 test**. Chỉ tinh chỉnh (prompt, trọng số RRF, ngưỡng, …) trên `dev`; báo cáo kết quả trên `test`.
 - Biến thể "không dấu" của tập test được sinh tự động (bỏ dấu) cho ablation A8, không cần gán nhãn thêm.
 
 ### 5.3 Định nghĩa loại câu hỏi
@@ -231,7 +233,7 @@ Ví dụ:
 
 1. **Chọn ô cần lấp** (lớp × loại) để giữ cân bằng, rồi chọn một bài trong lớp đó.
 2. **Viết câu hỏi bằng lời của học sinh.** Không chép câu chữ SGK: vừa vì bản quyền, vừa để tránh thiên lệch từ vựng có lợi cho BM25. Đa dạng cách hỏi: văn nói, viết tắt (ƯCLN), ký hiệu viết bằng chữ ("x bình phương") hoặc kiểu gõ máy ("x^2"). Viết có dấu; biến thể không dấu được sinh tự động.
-3. **Tìm chunk gold bằng nhiều cách** (tìm BM25, tìm dense, duyệt theo bài) để không thiên vị một phương pháp. Ghi `gold_chunk_ids` (đủ để trả lời) và `supporting_chunk_ids` (có ích).
+3. **Tìm chunk gold bằng nhiều cách** (tìm bằng `scripts/search.py`, đọc cả bài với `--unit`, sau này thêm dense) để không thiên vị một phương pháp. Ghi `gold_chunk_ids` (đủ để trả lời) và `supporting_chunk_ids` (có ích).
 4. **Đặt `grade`** là lớp của học sinh hỏi. Với câu `prerequisite`, chunk gold có thể thuộc lớp thấp hơn.
 5. **Câu `prerequisite`:** ghi `gold_concept_ids` theo KG. Chunk gold là định nghĩa/định lí của các khái niệm tiên quyết **trực tiếp** (1 bước), không liệt kê cả chuỗi; khái niệm xa hơn đưa vào `supporting_chunk_ids` nếu thật sự có ích.
 6. **`reference_answer`** (khuyến khích với `definition` và `formula`): 1–2 câu tự viết.

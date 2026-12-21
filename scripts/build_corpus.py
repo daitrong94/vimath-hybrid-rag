@@ -129,6 +129,8 @@ def chunk(cfg: dict[str, Any], books: list[dict[str, Any]]) -> None:
             page_offset=spec["printed_page_offset"],
             n_pages=max(pages),
         )
+        for page in spec.get("skip_pages", []):
+            pages.pop(page, None)
         if problems := check_units(units):
             raise SystemExit(f"{book_id}: table of contents looks wrong: {problems}")
         book = BookMeta(book_id, spec["grade"], spec["volume"], spec["file"])
@@ -138,6 +140,10 @@ def chunk(cfg: dict[str, Any], books: list[dict[str, Any]]) -> None:
         write_jsonl(out.parent / f"{book_id}.jsonl", chunks)
         counts = dict(Counter(c.type.value for c in chunks).most_common())
         print(f"{book_id}: {len(units)} units, {len(chunks)} chunks {counts}")
+        found = {c.unit_id for c in chunks}
+        skipped = cfg["chunking"]["skip_units"]
+        if absent := [u.unit_id for u in units if u.kind not in skipped and u.unit_id not in found]:
+            print(f"  WARNING no text for {len(absent)} units (incomplete PDF?): {absent}")
     per_book = [out.parent / f"{b['book_id']}.jsonl" for b in cfg["books"]]
     corpus = [c for path in per_book if path.exists() for c in read_jsonl(path, Chunk)]
     if len({c.chunk_id for c in corpus}) != len(corpus):

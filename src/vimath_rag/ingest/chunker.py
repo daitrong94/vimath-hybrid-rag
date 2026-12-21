@@ -22,6 +22,8 @@ _EXERCISES_RE = re.compile(r"^(?:#+\s*|\*\*)BÀI TẬP\s*(?:\*\*)?\s*$", re.IGNO
 _SECTION_RE = re.compile(r"^#+\s*\d+\s*\.\s*(\D.*)$")
 _HEADING_RE = re.compile(r"^#+\s*(.+)$")
 _BOLD_TITLE_RE = re.compile(r"^\*\*([^*]+)\*\*$")
+# "6.8. Tìm ..." without bold: decimals use a comma in these books, so this is an exercise number.
+_PLAIN_NUMBER_RE = re.compile(r"^(\d{1,2}\.\d{1,2})\.\s+(?=\S)")
 _NOTE_RE = re.compile(r"^\*\*Ghi chú\s*:?\s*\*\*\s*:?\s*", re.IGNORECASE)
 
 
@@ -62,8 +64,10 @@ class LabelMatcher:
         ]
         self.continuations = self._compile(cfg["continuation_markers"])
         self.boxes = [
-            (ChunkType(kind), re.compile("|".join(patterns), re.IGNORECASE))
-            for kind, patterns in cfg["box_markers"].items()
+            (ChunkType(rule["type"]), field, re.compile("|".join(rule[field]), re.IGNORECASE))
+            for rule in cfg["box_rules"]
+            for field in ("text", "section")
+            if field in rule
         ]
 
     @staticmethod
@@ -85,11 +89,14 @@ class LabelMatcher:
                 return kind, (m["bold"] or m["head"]).strip(), m["rest"].strip()
         return None
 
-    def box_type(self, text: str) -> ChunkType:
-        """Type of a knowledge box from its wording (default: explanation)."""
-        text = re.sub(r"[*#$_•]", "", text)
-        for kind, pattern in self.boxes:
-            if pattern.search(text):
+    def box_type(self, text: str, section: str | None = None) -> ChunkType:
+        """Type of a knowledge box from its wording, then from the title of its section."""
+        fields = {
+            "text": " ".join(re.sub(r"[*#$_•❶-❿①-⑳]", "", text).split()),
+            "section": (section or "").split(" > ")[-1],
+        }
+        for kind, field_name, pattern in self.boxes:
+            if pattern.search(fields[field_name]):
                 return kind
         return ChunkType.EXPLANATION
 
@@ -134,14 +141,14 @@ def split_blocks(lines: Sequence[tuple[int, str]], labels: LabelMatcher) -> list
             if labels.block(first_line) is None:
                 continues = current is not None and current.is_box
                 if not (continues and re.match(r"[•\-–]", first_line)):
-                    current = start(labels.box_type(text), is_box=True)
+                    current = start(labels.box_type(text, where()), is_box=True)
                 assert current is not None
                 current.lines += [(p, _HEADING_RE.sub(r"**\1**", line)) for p, line in run]
                 current.lines.append((run[-1][0], ""))
                 continue
             # A labelled note printed in a box ("Chú ý", "EM CÓ BIẾT?") is handled like plain text.
         for page, line in run:
-            stripped = line.strip()
+            stripped = _PLAIN_NUMBER_RE.sub(r"**\1.** ", line.strip())
             if not stripped:
                 if current is not None:
                     current.lines.append((page, ""))

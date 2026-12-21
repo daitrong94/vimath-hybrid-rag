@@ -107,6 +107,31 @@ def test_box_title_that_starts_like_a_label_is_not_an_exercise() -> None:
     assert [c.type.value for c in chunks] == ["explanation"]
 
 
+@pytest.mark.parametrize(
+    ("section", "box", "expected"),
+    [
+        ("Số tròn", "$(a \\circ b)^2 = a^2 \\circ b^2$.", "formula"),
+        ("Công thức tính số tròn", "Mỗi vòng dài bằng ba lần số tròn.", "formula"),
+        ("Dấu hiệu nhận biết số tròn", "a) Số không méo thì tròn.", "theorem"),
+        ("Số tròn", "❶ Muốn làm tròn số méo, ta gọt số đó.", "theorem"),
+        ("Số tròn", "Nếu một số không méo thì số đó tròn.", "theorem"),
+        ("Tính chất của số tròn", "Số không méo được gọi là số tròn.", "definition"),
+        ("Số tròn", "Hôm nay cả lớp cùng đếm số.", "explanation"),
+    ],
+)
+def test_box_type_from_wording_then_section(section: str, box: str, expected: str) -> None:
+    chunks = _chunks(f"## 1. {section}\n\n> {box}")
+    assert [c.type.value for c in chunks] == [expected]
+
+
+def test_toc_end_of_year_review_is_not_experiential() -> None:
+    toc = TOC.replace("Bảng tra cứu", "Bài tập ôn tập cuối năm — 12\nBảng tra cứu").replace(
+        "ngữ — 12", "ngữ — 13"
+    )
+    unit = parse_toc(toc, grade=6, volume=1, page_offset=1, n_pages=14)[-2]
+    assert (unit.unit_id, unit.kind, unit.chapter) == ("g6-otcn", "review", None)
+
+
 def test_long_explanations_are_split_and_figures_attached() -> None:
     page = "\n\n".join(["Đoạn văn. " * 60] * 4) + "\n\n> Số méo là số không tròn.\n\n[Hình 1.1]"
     chunks = _chunks(page)

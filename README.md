@@ -6,9 +6,9 @@
 
 **Hệ thống Hybrid RAG kết hợp đồ thị kiến thức chương trình Toán THCS (lớp 6–9): truy hồi định nghĩa, định lí, công thức và ví dụ từ sách giáo khoa để LLM giải thích và gợi ý có trích dẫn nguồn, không vượt quá chương trình của lớp học sinh.**
 
-> **English summary.** A retrieval-augmented generation (RAG) module for a Vietnamese secondary-school (grades 6–9) math tutor. It retrieves definitions, theorems, formulas and worked examples from the official *Kết nối tri thức* textbooks with BM25, dense embeddings (bge-m3) and a curriculum knowledge graph, fuses them with Reciprocal Rank Fusion and an optional cross-encoder reranker, filters by the student's grade, and grounds LLM answers and hints in cited textbook passages. The project benchmarks Sparse vs. Dense vs. Graph vs. Hybrid retrieval on a hand-labelled golden set of 160 questions.
+> **English summary.** A retrieval-augmented generation (RAG) module for a Vietnamese secondary-school (grades 6–9) math tutor. It retrieves definitions, theorems, formulas and worked examples from the official *Kết nối tri thức* textbooks with BM25, dense embeddings (bge-m3) and a curriculum knowledge graph, fuses them with Reciprocal Rank Fusion and an optional cross-encoder reranker, filters by the student's grade, and grounds LLM answers and hints in cited textbook passages. The project benchmarks Sparse vs. Dense vs. Graph vs. Hybrid retrieval on a hand-labelled golden set of 96 questions.
 
-> 🚧 **Trạng thái:** khung dự án (skeleton). Các module có docstring và `TODO`; **chưa có kết quả thực nghiệm**. Tiến độ: [docs/ROADMAP.md](docs/ROADMAP.md).
+> 🚧 **Trạng thái:** đã OCR và tách chunk 8 tập Toán 6–9 (bốn file Tập 2 còn thiếu phần cuối), có BM25 và lệnh đánh giá truy hồi. Dense, Graph, Hybrid và phần sinh câu trả lời đang làm; **chưa có kết quả thực nghiệm**. Tiến độ: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Động lực
 
@@ -33,7 +33,7 @@ flowchart LR
   F --> R --> L --> A
 ```
 
-Phía offline: PDF SGK → OCR (Marker/MinerU) → chunk theo bài/mục kèm metadata → chỉ mục BM25/FAISS; đồ thị kiến thức xây từ Chương trình GDPT 2018 và mục lục SGK (LLM gợi ý, người hiệu đính). Chi tiết: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Phía offline: PDF SGK → OCR (mô hình đọc ảnh) → chunk theo bài/mục kèm metadata → chỉ mục BM25/FAISS; đồ thị kiến thức xây từ Chương trình GDPT 2018 và mục lục SGK (LLM gợi ý, người hiệu đính). Chi tiết: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Bắt đầu nhanh
 
@@ -50,13 +50,13 @@ uv run pre-commit install                                    # hook chặn commi
 
 # 2. Dữ liệu: đặt 8 file PDF vào data/raw/ (tên file: docs/DATA.md, mục 1.1)
 
-# 3. Xây dựng corpus
-uv run python scripts/build_corpus.py --stage probe          # phân loại trang: text / lỗi font / scan
-python scripts/build_corpus.py --stage convert               # OCR, chạy trên Colab T4 (xem bên dưới)
-uv run python scripts/build_corpus.py --stage chunk
+# 3. Xây dựng corpus (OCR gửi ảnh trang tới API, cần OPENAI_API_KEY; xem docs/DATA.md, mục 3)
+uv run python scripts/build_corpus.py --stage convert --books g6v1 --max-usd 0.5
+uv run python scripts/build_corpus.py --stage chunk --books g6v1
 
 # 4. Chỉ mục và đồ thị kiến thức
-uv run python scripts/build_index.py --retriever all
+uv run python scripts/build_index.py --retriever bm25
+uv run python scripts/search.py "số nguyên tố là gì" --grade 6   # tìm thử
 uv run python scripts/build_kg.py
 
 # 5. Đánh giá
@@ -66,14 +66,7 @@ uv run python scripts/run_eval.py --methods bm25 dense graph hybrid hybrid_reran
 uv run python app/gradio_app.py
 ```
 
-OCR trên Google Colab (T4):
-
-```bash
-pip install -e ".[ingest,ocr-marker]"      # hoặc ".[ingest,ocr-mineru]"
-python scripts/build_corpus.py --stage convert --backend marker
-```
-
-**Chạy được ngay bây giờ:** `uv run pytest`; `uv run python scripts/build_kg.py --validate data/kg/example_graph.json`; `uv run python scripts/run_eval.py --golden data/golden_set/examples.jsonl --split all` (kiểm tra định dạng golden set rồi dừng ở `TODO`). Các bước còn lại đang ở dạng `TODO` theo lộ trình.
+**Chạy được không cần sách:** `uv run pytest`; `uv run python scripts/build_kg.py --validate data/kg/example_graph.json`; `uv run python scripts/run_eval.py --golden data/golden_set/examples.jsonl --split all --check`. Dense, Graph, Hybrid, sinh câu trả lời và demo còn ở dạng `TODO` theo lộ trình.
 
 ### Python API
 
@@ -92,7 +85,7 @@ result.model_dump()  # dict: answer, sources, retrieved_chunks, usage…
 
 > Chưa có kết quả. Bảng dưới đây sẽ được điền từ `results/tables/`; mỗi con số dẫn tới một `run_id`.
 
-Tập test của golden set (128/160 câu), lọc theo lớp `grade ≤ g`:
+Tập test của golden set (64/96 câu), lọc theo lớp `grade ≤ g`:
 
 | Phương pháp | Recall@5 | MRR@10 | nDCG@10 | Faithfulness | Trễ truy hồi p50 | Chi phí / 100 câu |
 |---|---|---|---|---|---|---|
@@ -136,7 +129,7 @@ Nội dung SGK *Kết nối tri thức với cuộc sống* thuộc bản quyề
 
 ## Lộ trình
 
-6 tuần, hạn nộp ≈ 03/01/2027; mốc kết quả tối thiểu (BM25 + Dense + đánh giá end-to-end) ngày 06/12/2026. Xem [docs/ROADMAP.md](docs/ROADMAP.md).
+Hạn nộp 16/01/2027; mốc kết quả tối thiểu (BM25 + Dense + đánh giá end-to-end) ngày 30/12/2026. Xem [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Giấy phép
 

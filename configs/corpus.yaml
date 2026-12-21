@@ -13,17 +13,19 @@ paths:
 
 # "Kết nối tri thức với cuộc sống" - Toán 6-9, Tập 1 + Tập 2.
 # printed_page_offset = pdf_page - printed_page (used for citations); toc_pages = PDF pages of the
-# table of contents. Both are needed before the chunk stage; TBD per book.
+# table of contents; skip_pages = pages to ignore. The first two are needed for the chunk stage.
+# The four Tập 2 files downloaded on 2026-12-21 are INCOMPLETE: they stop near the middle of the
+# book and jump to the back cover (skipped here). Remove skip_pages after replacing the files.
 # g6v1 (checked 2026-11-24): image-only PDF, 126 pages of 1094x1536 px, offset 1.
 books:
   - { book_id: g6v1, grade: 6, volume: 1, file: toan6_tap1.pdf, printed_page_offset: 1, toc_pages: [5] }
-  - { book_id: g6v2, grade: 6, volume: 2, file: toan6_tap2.pdf, printed_page_offset: null }
-  - { book_id: g7v1, grade: 7, volume: 1, file: toan7_tap1.pdf, printed_page_offset: null }
-  - { book_id: g7v2, grade: 7, volume: 2, file: toan7_tap2.pdf, printed_page_offset: null }
-  - { book_id: g8v1, grade: 8, volume: 1, file: toan8_tap1.pdf, printed_page_offset: null }
-  - { book_id: g8v2, grade: 8, volume: 2, file: toan8_tap2.pdf, printed_page_offset: null }
-  - { book_id: g9v1, grade: 9, volume: 1, file: toan9_tap1.pdf, printed_page_offset: null }
-  - { book_id: g9v2, grade: 9, volume: 2, file: toan9_tap2.pdf, printed_page_offset: null }
+  - { book_id: g6v2, grade: 6, volume: 2, file: toan6_tap2.pdf, printed_page_offset: 1, toc_pages: [4], skip_pages: [58] }
+  - { book_id: g7v1, grade: 7, volume: 1, file: toan7_tap1.pdf, printed_page_offset: 1, toc_pages: [5] }
+  - { book_id: g7v2, grade: 7, volume: 2, file: toan7_tap2.pdf, printed_page_offset: 1, toc_pages: [4], skip_pages: [60] }
+  - { book_id: g8v1, grade: 8, volume: 1, file: toan8_tap1.pdf, printed_page_offset: 2, toc_pages: [6] }
+  - { book_id: g8v2, grade: 8, volume: 2, file: toan8_tap2.pdf, printed_page_offset: 2, toc_pages: [5], skip_pages: [73] }
+  - { book_id: g9v1, grade: 9, volume: 1, file: toan9_tap1.pdf, printed_page_offset: 2, toc_pages: [6] }
+  - { book_id: g9v2, grade: 9, volume: 2, file: toan9_tap2.pdf, printed_page_offset: 1, toc_pages: [4], skip_pages: [68] }
 
 probe:
   # Initial guesses - calibrate on the first PDFs.
@@ -47,7 +49,7 @@ ocr:
   # Syntax taken from the marker-pdf 2.2.0 / mineru 4.2.3 READMEs; confirm with --help on Colab.
   # Do not add marker --use_llm or mineru --remote (they send pages to third parties outside our
   # cache and budget control). The `vlm` backend also sends page images to the model provider;
-  # approved by the project owner on 2026-12-21 (Google and OpenAI, g6v1).
+  # approved by the project owner on 2026-12-21 (Google: g6v1 sample; OpenAI: all books).
   marker:
     extra: ocr-marker # pip install -e ".[ingest,ocr-marker]" (Colab)
     # --mode fast: in-process ONNX OCR. GPU modes (balanced/vllm) need vLLM in Docker, which
@@ -110,7 +112,8 @@ chunking:
   # type decides what is merged: neighbouring `explanation` blocks are, everything else is not.
   block_markers:
     other: ['KHÁI NIỆM, THUẬT NGỮ', 'THUẬT NGỮ, KHÁI NIỆM', 'KIẾN THỨC, KĨ NĂNG']
-    example: ['Ví dụ(?: \d+)?']
+    example: ['Ví dụ(?: \d+)?', 'Bài toán(?: \d+)?']
+    theorem: ['Định l[íý](?: \d+)?', 'Hệ quả(?: \d+)?', 'Tính chất(?: \d+)?']
     exercise:
       - '\d+\.\d+'
       - 'Luyện tập(?: \d+)?'
@@ -119,19 +122,48 @@ chunking:
       - 'Tranh luận(?: \d+)?'
       - 'Thử thách nhỏ'
       - 'Câu hỏi'
-    explanation: ['HĐ ?\d+', 'Chú ý', 'Nhận xét', 'EM CÓ BIẾT\??']
+    explanation: ['HĐ ?\d*', 'Chú ý', 'Nhận xét', 'EM CÓ BIẾT\??']
   continuation_markers: ['Giải'] # belongs to the last example
-  # Type of an unlabelled knowledge box, first match wins (default: explanation).
-  box_markers:
-    explanation: ['^\W*(Phương pháp|Phân tích|Bỏ dấu ngoặc|Trên Hình|Cách )']
-    formula: ['^\W*(Diện tích|Chu vi|Thể tích|Công thức)']
-    theorem:
-      - '^\W*(Định l[íý]|Tính chất|Quy tắc|Hệ quả|Muốn |Khi nhân |Khi chia |Khi bỏ )'
-      - '^\W*(Thứ tự thực hiện|Mọi |Mỗi số )'
-      - 'có (các )?tính chất'
-      - 'chỉ những số đó'
-      - '^\W*(Các bước|Để tìm|Tìm ước|Tìm bội)'
-    definition: ['gọi (tắt )?là', 'ta (còn )?(nói|gọi|có phép)', 'kí hiệu', '^\W*[\w\s]{3,60} là ']
+  # Type of an unlabelled knowledge box: first matching rule wins (default: explanation). `text` is
+  # searched in the box, `section` in the title of the section the box is printed in.
+  box_rules:
+    - {type: explanation, text: ['^\W*(Mục tiêu|Phương pháp|Phân tích (?!đa thức)|Vì |Bỏ dấu ngoặc|Trên Hình|Cách )']}
+    - type: formula
+      text:
+        - '^\W*(Diện tích|Chu vi|Thể tích|Công thức)'
+        - 'Tính biệt thức'
+        - '^(?:\\[a-z]+|[^\W\d](?![^\W\d])|\W|\d){1,40}?=' # opens with an identity: "(A+B)^2 = ..."
+    - type: theorem
+      text:
+        - '^\W*(Định l[íý]|Tính chất|Quy tắc|Hệ quả|Muốn |Khi nhân |Khi chia |Khi bỏ )'
+        - '^\W*(Thứ tự thực hiện|Mọi |Mỗi số )'
+        - 'có (các )?tính chất'
+        - 'chỉ những số đó'
+        - '^\W*(Các bước|Để tìm|Để quy đồng|Tìm ước|Tìm bội)'
+        - '^\W*(Nếu hai số có tổng|Xét phương trình .{0,60}Nếu a ?\+ ?b ?\+ ?c)'
+        - 'chia hết cho đơn thức|là phép chia hết và ta có|k biến cố đồng khả năng'
+    - type: definition
+      text:
+        - 'gọi (tắt |chung )?là'
+        - '^\W*(Phân tích đa thức thành nhân tử .{0,20}là |Một phương trình với ẩn)'
+        - 'xác suất thực nghiệm của biến cố \w+ bằng'
+        - 'ta (còn )?(nói|gọi|có phép)'
+        - 'kí hiệu'
+        - '^\W*[\w\s]{3,60} là (?!một đường)'
+        - 'là (hình gồm|tập hợp tất cả|điều kiện của biến)'
+        - '^\W*Hai tam giác .{0,60} bằng nhau nếu'
+    - {type: formula, section: ['^Công thức', 'hằng đẳng thức']}
+    - type: theorem
+      section:
+        - '^(Định l[íý]|Tiên đề|Quy tắc|Hệ quả|Dấu hiệu|(Mở rộng )?tính chất|Trường hợp bằng nhau)'
+        - '^(Quan hệ|Liên hệ|Mối liên hệ|Tổng các góc|Khám phá định l[íý])'
+        - '^(Nhận biết tính chất|Tính lu[ỹỷ] th[ừu]a|Tỉ số lượng giác của hai góc)'
+    - type: theorem
+      text:
+        - '^\W*(Nếu |Trong (một |hai )?(tam giác|đường tròn|hình|phân số))'
+        - '^\W*(Khi (cộng|tính|chuyển) |(Cộng|Trừ|Nhân|Chia) hai số|Ta có thể (cộng|nhân))'
+        - '^\W*(Hai góc|Hai đường thẳng|Tổng ba góc) .{0,90}(bằng|song song|cắt nhau)'
+        - '^\W*(Với (ba|các|hai) |Với A, B|Đồ thị của hàm số)'
   max_chars: 1500 # merging limit; longer explanations are split at blank lines
 
 kg_build:
