@@ -188,7 +188,7 @@ Ví dụ (giá trị minh họa, văn bản tổng hợp, không trích SGK):
 
 ### 5.1 Định dạng
 
-- File chính: `data/golden_set/golden_v1.jsonl` (chưa tạo). Ví dụ: `data/golden_set/examples.jsonl` (3 câu tổng hợp). JSON Schema: `data/golden_set/schema.json`, sinh từ lớp `GoldItem` bằng `scripts/export_schemas.py`.
+- File chính: `data/golden_set/golden_v1.jsonl` (bản nháp 96 câu, đang duyệt nhãn). Ví dụ: `data/golden_set/examples.jsonl` (3 câu tổng hợp). JSON Schema: `data/golden_set/schema.json`, sinh từ lớp `GoldItem` bằng `scripts/export_schemas.py`.
 
 | Trường | Bắt buộc | Mô tả |
 |---|---|---|
@@ -200,7 +200,7 @@ Ví dụ (giá trị minh họa, văn bản tổng hợp, không trích SGK):
 | `supporting_chunk_ids` | | Chunk có ích nhưng chưa đủ để trả lời (relevance = 1) |
 | `gold_concept_ids` | ✅ với `prerequisite` | Id khái niệm trong KG |
 | `reference_answer` | | Đáp án ngắn tự viết |
-| `source` | ✅ | `self` · `dhmath` · `synthetic` |
+| `source` | ✅ | `self` (người gán nhãn tự viết) · `dhmath` · `synthetic` (LLM soạn, người duyệt) |
 | `split` | ✅ | `dev` · `test` |
 | `notes` | | Ghi chú |
 
@@ -235,10 +235,10 @@ Ví dụ:
 2. **Viết câu hỏi bằng lời của học sinh.** Không chép câu chữ SGK: vừa vì bản quyền, vừa để tránh thiên lệch từ vựng có lợi cho BM25. Đa dạng cách hỏi: văn nói, viết tắt (ƯCLN), ký hiệu viết bằng chữ ("x bình phương") hoặc kiểu gõ máy ("x^2"). Viết có dấu; biến thể không dấu được sinh tự động.
 3. **Tìm chunk gold bằng nhiều cách** (tìm bằng `scripts/search.py`, đọc cả bài với `--unit`, tìm bằng Dense trong `notebooks/colab_dense.ipynb`) để không thiên vị một phương pháp. Ghi `gold_chunk_ids` (đủ để trả lời) và `supporting_chunk_ids` (có ích).
 4. **Đặt `grade`** là lớp của học sinh hỏi. Với câu `prerequisite`, chunk gold có thể thuộc lớp thấp hơn.
-5. **Câu `prerequisite`:** ghi `gold_concept_ids` theo KG. Chunk gold là định nghĩa/định lí của các khái niệm tiên quyết **trực tiếp** (1 bước), không liệt kê cả chuỗi; khái niệm xa hơn đưa vào `supporting_chunk_ids` nếu thật sự có ích.
+5. **Câu `prerequisite`:** ghi `gold_concept_ids` theo KG (chưa có KG thì đặt id theo quy ước slug ở mục 6.1; KG phải có các nút này). Chunk gold là định nghĩa/định lí của các khái niệm tiên quyết **trực tiếp** (1 bước), không liệt kê cả chuỗi; khái niệm xa hơn đưa vào `supporting_chunk_ids` nếu thật sự có ích.
 6. **`reference_answer`** (khuyến khích với `definition` và `formula`): 1–2 câu tự viết.
 7. **LLM chỉ được dùng để gợi ý cách diễn đạt câu hỏi.** Mọi nhãn do người gán nhãn kiểm tra; ghi vào `notes` nếu câu hỏi do LLM gợi ý.
-8. **Kiểm tra chất lượng:** (a) câu hỏi trả lời được bằng SGK; (b) mọi id tồn tại trong corpus hiện tại (script kiểm tra); (c) không có câu trùng lặp; (d) sau một tuần, gán nhãn lại 10% số câu để đo độ nhất quán của chính người gán nhãn (`TBD`).
+8. **Kiểm tra chất lượng:** (a) câu hỏi trả lời được bằng SGK; (b) mọi id tồn tại trong corpus hiện tại, đủ số câu mỗi ô (`uv run python scripts/check_golden.py`, đồng thời sinh file duyệt `data/processed/golden_review.md` có nội dung các chunk được gán, git bỏ qua); (c) không có câu trùng lặp; (d) sau một tuần, gán nhãn lại 10% số câu để đo độ nhất quán của chính người gán nhãn (`TBD`).
 9. **Đóng băng `golden_v1`** (mốc M3) trước khi chạy benchmark chính. Sửa sau thời điểm đó thì tạo `golden_v2` và ghi lý do.
 
 ## 6. Lược đồ đồ thị kiến thức (KG)

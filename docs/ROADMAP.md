@@ -27,12 +27,13 @@ Kế hoạch ban đầu (hạn 03/01/2027, golden set 160 câu) bị trễ kho�
 - [x] Độ đo truy hồi, BM25, `run_eval.py` phần truy hồi, công cụ tìm chunk (`scripts/search.py`)
 - [x] OCR và tách chunk 7 tập còn lại ([kết quả](../results/tables/ocr_full_corpus.md))
 - [ ] Rà lỗi OCR 7 tập: ưu tiên định nghĩa, định lí, công thức và các chunk dùng trong golden set
-- [ ] Golden set: 24 câu lớp 6
+- [x] Golden set: bản nháp 96 câu do LLM soạn (câu hỏi + nhãn), `scripts/check_golden.py`
+- [ ] Duyệt nhãn bản nháp (file duyệt: `data/processed/golden_review.md`)
 
 ### 28/12 – 03/01: MVR ⭐ → M2, M3
 
 - [x] Dense (bge-m3 + FAISS): code, test, [notebook Colab](../notebooks/colab_dense.ipynb)
-- [ ] Chạy notebook: mã hóa corpus, xem thử kết quả tìm
+- [x] Chạy notebook trên Colab T4: mã hóa 4.247 chunk, tìm thử
 - [ ] **M2:** bảng BM25 vs. Dense đầu tiên từ dữ liệu thật
 - [ ] Hoàn thành golden set 96 câu, kiểm tra chất lượng, **đóng băng `golden_v1`**
 - [ ] KG: nút bài/chương từ mục lục, khái niệm từ khung "KHÁI NIỆM, THUẬT NGỮ"; LLM gợi ý quan hệ → hiệu đính

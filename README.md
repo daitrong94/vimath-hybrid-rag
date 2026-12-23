@@ -8,7 +8,7 @@
 
 > **English summary.** A retrieval-augmented generation (RAG) module for a Vietnamese secondary-school (grades 6–9) math tutor. It retrieves definitions, theorems, formulas and worked examples from the official *Kết nối tri thức* textbooks with BM25, dense embeddings (bge-m3) and a curriculum knowledge graph, fuses them with Reciprocal Rank Fusion and an optional cross-encoder reranker, filters by the student's grade, and grounds LLM answers and hints in cited textbook passages. The project benchmarks Sparse vs. Dense vs. Graph vs. Hybrid retrieval on a hand-labelled golden set of 96 questions.
 
-> 🚧 **Trạng thái:** đã OCR và tách chunk 8 tập Toán 6–9, có BM25 và lệnh đánh giá truy hồi. Dense đã viết xong code, chưa chạy với bge-m3 trên corpus. Graph, Hybrid và phần sinh câu trả lời đang làm; **chưa có kết quả thực nghiệm**. Tiến độ: [docs/ROADMAP.md](docs/ROADMAP.md).
+> 🚧 **Trạng thái:** đã OCR và tách chunk 8 tập Toán 6–9, có BM25, Dense (bge-m3 + FAISS) và lệnh đánh giá truy hồi. Graph, Hybrid và phần sinh câu trả lời đang làm; **chưa có kết quả thực nghiệm**. Tiến độ: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Động lực
 

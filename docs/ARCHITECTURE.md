@@ -117,7 +117,7 @@ Lược đồ đầy đủ: [`src/vimath_rag/schemas.py`](../src/vimath_rag/sche
 
 - `BAAI/bge-m3` qua sentence-transformers; vector chuẩn hóa L2; FAISS `IndexFlatIP` (tìm kiếm chính xác, vì corpus nhỏ: 4.247 chunk).
 - bge-m3 không cần tiền tố chỉ dẫn (instruction) cho câu truy vấn.
-- Văn bản mã hóa: tên bài và mục (`context_fields`) rồi đến nội dung chunk, giống BM25; tối đa 512 token, `build_index.py` in số chunk dài hơn.
+- Văn bản mã hóa: tên bài và mục (`context_fields`) rồi đến nội dung chunk, giống BM25; tối đa 1024 token (48 chunk dài hơn 512 token); `build_index.py` in số chunk vẫn bị cắt.
 - Lọc theo lớp ngay trong FAISS (`IDSelectorBatch`), trước khi cắt top-k.
 - Mã hóa, truy vấn và đánh giá chạy trên Colab ([`colab_dense.ipynb`](../notebooks/colab_dense.ipynb)), laptop không cần cài torch. Chỉ mục lưu trên Drive cá nhân; khi sửa corpus, chỉ những chunk đổi nội dung được mã hóa lại.
 

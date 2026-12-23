@@ -1,7 +1,10 @@
 # Evaluation protocol (docs/EVALUATION.md). Tune on `dev`, report on `test`.
 
-golden_set: data/golden_set/golden_v1.jsonl # TBD: not created yet (examples.jsonl has 3 synthetic items)
+golden_set: data/golden_set/golden_v1.jsonl # draft: labels under review (docs/DATA.md, section 5)
 split: test
+golden_design: # checked by scripts/check_golden.py
+  per_cell: { dev: 2, test: 4 } # questions per (grade, qtype) cell and split
+  review_sheet: data/processed/golden_review.md # contains textbook text: git-ignored
 methods: [bm25, dense, graph, hybrid, hybrid_rerank]
 
 retrieval:

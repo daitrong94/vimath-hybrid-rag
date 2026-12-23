@@ -23,7 +23,7 @@ dense:
   model: embedding # key in configs/models.yaml
   normalize: true # FAISS IndexFlatIP on L2-normalized vectors = exact cosine search
   batch_size: 16
-  max_seq_length: 512
+  max_seq_length: 1024 # 48 of the 4,247 chunks are longer than 512 tokens; bge-m3 accepts 8192
 
 graph:
   kg_path: data/kg/graph.json
