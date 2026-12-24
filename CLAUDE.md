@@ -18,7 +18,7 @@ Context for AI coding sessions on **vimath-hybrid-rag**. Detailed docs (Vietname
 6. **Budget**: every LLM call goes through `generation/llm.py` (disk cache + `CostTracker` hard cap). OCR: `gpt-6-luna`; dev: Gemini Flash free tier (20 requests/day); final and judge models are TBD in `configs/models.yaml`.
 
 ## Layout
-- `src/vimath_rag/`: `ingest/` (probe -> convert -> normalize -> chunk), `retrievers/` (bm25, dense, graph, hybrid, reranker), `kg/` (schema, extract, build), `generation/` (prompts, llm), `eval/` (retrieval/generation metrics, tracking), `schemas.py` (data contracts), `config.py`, `api.py` (`answer`, `retrieve`).
+- `src/vimath_rag/`: `ingest/` (convert -> normalize -> chunk), `retrievers/` (bm25, dense, graph, hybrid, reranker), `kg/` (schema, extract, build), `generation/` (prompts, llm), `eval/` (retrieval/generation metrics, tracking), `schemas.py` (data contracts), `config.py`, `api.py` (`answer`, `retrieve`).
 - `scripts/`: build_corpus, build_index, build_kg, run_eval, check_golden, search, export_schemas, ocr_spike. `app/gradio_app.py`: local single-turn demo.
 - Committed data: `data/golden_set/` (questions + ids), `data/kg/` (`schema.yaml` is the KG source of truth).
 

@@ -24,6 +24,8 @@ _HEADING_RE = re.compile(r"^#+\s*(.+)$")
 _BOLD_TITLE_RE = re.compile(r"^\*\*([^*]+)\*\*$")
 # "6.8. Tìm ..." without bold: decimals use a comma in these books, so this is an exercise number.
 _PLAIN_NUMBER_RE = re.compile(r"^(\d{1,2}\.\d{1,2})\.\s+(?=\S)")
+# A printed title that stands alone above its box: "Định lí (Tính chất ...)".
+_TITLE_ONLY_RE = re.compile(r"^\([^()]*\)\.?$")
 _NOTE_RE = re.compile(r"^\*\*Ghi chú\s*:?\s*\*\*\s*:?\s*", re.IGNORECASE)
 
 
@@ -139,6 +141,12 @@ def split_blocks(lines: Sequence[tuple[int, str]], labels: LabelMatcher) -> list
                 current.lines += [(page, ""), (page, note), *run[first + 1 :], (page, "")]
                 continue
             if labels.block(first_line) is None:
+                if current is not None and current.label and _TITLE_ONLY_RE.match(current.text):
+                    current.is_box = True  # the box is the body of the title above it
+                    current.lines.append((page, ""))
+                    current.lines += [(p, _HEADING_RE.sub(r"**\1**", line)) for p, line in run]
+                    current.lines.append((run[-1][0], ""))
+                    continue
                 continues = current is not None and current.is_box
                 if not (continues and re.match(r"[•\-–]", first_line)):
                     current = start(labels.box_type(text, where()), is_box=True)

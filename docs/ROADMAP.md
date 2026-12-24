@@ -26,7 +26,7 @@ Kế hoạch ban đầu (hạn 03/01/2027, golden set 160 câu) bị trễ kho�
 - [x] OCR, sửa lỗi, tách chunk Toán 6 – Tập 1
 - [x] Độ đo truy hồi, BM25, `run_eval.py` phần truy hồi, công cụ tìm chunk (`scripts/search.py`)
 - [x] OCR và tách chunk 7 tập còn lại ([kết quả](../results/tables/ocr_full_corpus.md))
-- [ ] Rà lỗi OCR 7 tập: ưu tiên định nghĩa, định lí, công thức và các chunk dùng trong golden set
+- [x] Rà lỗi OCR 7 tập: đối chiếu với ảnh trang mọi chunk dùng trong golden set
 - [x] Golden set: bản nháp 96 câu do LLM soạn (câu hỏi + nhãn), `scripts/check_golden.py`
 - [ ] Duyệt nhãn bản nháp (file duyệt: `data/processed/golden_review.md`)
 

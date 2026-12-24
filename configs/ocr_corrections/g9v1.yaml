@@ -1,0 +1,7 @@
+# Manual OCR fixes for g9v1 (prompt ocr-v2), each checked against the page image. See g6v1.yaml.
+# The coloured box with the definitions of sin, cos, tan, cot was not marked as a box.
+- { page: 70, find: "- Tỉ số giữa cạnh đối của góc", replace: "> - Tỉ số giữa cạnh đối của góc", reason: lost box }
+- { page: 70, find: "- Tỉ số giữa cạnh kề của góc", replace: "> - Tỉ số giữa cạnh kề của góc", reason: lost box }
+- { page: 70, find: "- Tỉ số giữa cạnh đối và cạnh kề", replace: "> - Tỉ số giữa cạnh đối và cạnh kề", reason: lost box }
+- { page: 70, find: "- Tỉ số giữa cạnh kề và cạnh đối", replace: "> - Tỉ số giữa cạnh kề và cạnh đối", reason: lost box }
+- { page: 91, find: "\\angle AOB", replace: "\\widehat{AOB}", reason: angle notation, count: 2 }

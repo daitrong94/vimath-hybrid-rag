@@ -1,4 +1,4 @@
-# Corpus pipeline: probe PDFs -> Markdown (text layer / OCR) -> normalize -> chunks.
+# Corpus pipeline: PDF -> Markdown (OCR) -> normalize -> chunks.
 # Also holds the knowledge-graph build settings (the KG is part of the knowledge base).
 # Values marked TBD are decided after inspecting the real PDFs (docs/ROADMAP.md, week 1).
 
@@ -6,7 +6,6 @@ corpus_version: v1 # bump when chunking rules change; golden-set ids are re-vali
 
 paths:
   raw_dir: data/raw
-  probe_dir: data/processed/probe
   markdown_dir: data/processed/md
   corrections_dir: configs/ocr_corrections # manual OCR fixes, {book_id}.yaml
   chunks_path: data/processed/chunks/chunks.jsonl
@@ -25,38 +24,16 @@ books:
   - { book_id: g9v1, grade: 9, volume: 1, file: toan9_tap1.pdf, printed_page_offset: 2, toc_pages: [6] }
   - { book_id: g9v2, grade: 9, volume: 2, file: toan9_tap2.pdf, printed_page_offset: 1, toc_pages: [4] }
 
-probe:
-  # Initial guesses - calibrate on the first PDFs.
-  min_chars_per_page: 200 # fewer -> likely scanned
-  min_valid_syllable_ratio: 0.8 # lower -> garbled text layer (legacy TCVN3/VNI fonts)
-  max_image_area_ratio: 0.6 # higher -> likely scanned
-
 ocr:
-  # vlm | text_layer | marker | mineru. The vision LLM was chosen by comparing sample pages of g6v1
-  # (results/tables/ocr_comparison_g6v1.md): Marker breaks exponents, MinerU drops letters.
-  backend: vlm
+  # Vision LLM, chosen by comparing sample pages of g6v1 (results/tables/ocr_comparison_g6v1.md):
+  # Marker breaks exponents, MinerU drops letters. Page images are sent to the model provider;
+  # approved by the project owner on 2026-12-21 (Google: g6v1 sample; OpenAI: all books).
   pages_dir: data/processed/pages # rendered page images sent to the vision LLM
   vlm:
     llm: ocr_gpt6_luna # key under `llm` in configs/models.yaml
     max_tokens: 8000
     workers: 24 # pages sent concurrently
     max_consecutive_failures: 3 # then stop; a rerun resumes from the LLM cache
-  ocr_all_pages: true # g6v1 has no text layer at all; formulas in text-layer PDFs are often broken too
-  page_markers: true # insert "<!-- page: N -->" so chunks keep page metadata
-  # Command templates: {pdf}, {out} (output dir), {stem} (pdf file name without suffix).
-  # Syntax taken from the marker-pdf 2.2.0 / mineru 4.2.3 READMEs; confirm with --help on Colab.
-  # Do not add marker --use_llm or mineru --remote (they send pages to third parties outside our
-  # cache and budget control). The `vlm` backend also sends page images to the model provider;
-  # approved by the project owner on 2026-12-21 (Google: g6v1 sample; OpenAI: all books).
-  marker:
-    extra: ocr-marker # pip install -e ".[ingest,ocr-marker]" (Colab)
-    # --mode fast: in-process ONNX OCR. GPU modes (balanced/vllm) need vLLM in Docker, which
-    # Colab does not provide.
-    command: marker_single {pdf} --output_dir {out} --output_format markdown --paginate_output --force_ocr --mode fast
-  mineru:
-    extra: ocr-mineru
-    # basic tier fits Colab free (T4, ~12 GB RAM); standard recommends >= 16 GB RAM.
-    command: mineru-kit parse {pdf} -o {out}/{stem}.md --tier basic
 
 # OCR spike (docs/DATA.md, section 3.2): scripts/ocr_spike.py, notebooks/colab_ocr_spike.ipynb.
 ocr_spike:
@@ -125,7 +102,7 @@ chunking:
   # Type of an unlabelled knowledge box: first matching rule wins (default: explanation). `text` is
   # searched in the box, `section` in the title of the section the box is printed in.
   box_rules:
-    - {type: explanation, text: ['^\W*(Mục tiêu|Phương pháp|Phân tích (?!đa thức)|Chứng minh định l|Vì |Bỏ dấu ngoặc|Trên Hình|Cách )']}
+    - {type: explanation, text: ['^\W*(Mục tiêu|Phương pháp|Phân tích (?!đa thức)|Chứng minh định l|Vì |Bỏ dấu ngoặc|Trên Hình|Cách |Chúng ta đã biết|Ta còn có thể phân tích|Tương tự số nguyên)']}
     - type: formula
       text:
         - '^\W*(Diện tích|Chu vi|Thể tích|Công thức)'
@@ -137,6 +114,7 @@ chunking:
         - '^\W*(Thứ tự thực hiện|Mọi |Mỗi số )'
         - 'có (các )?tính chất'
         - 'chỉ những số đó'
+        - '^\W*Khi Oz là tia phân giác'
         - '^\W*(Các bước|Để tìm|Để quy đồng|Tìm ước|Tìm bội)'
         - '^\W*(Nếu hai số có tổng|Xét phương trình .{0,60}Nếu a ?\+ ?b ?\+ ?c)'
         - 'đồng quy tại|cùng đi qua một điểm|có tâm là'

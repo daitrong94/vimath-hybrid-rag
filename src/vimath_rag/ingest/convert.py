@@ -1,24 +1,19 @@
 """Convert a PDF to Markdown with LaTeX formulas and ``<!-- page: N -->`` markers.
 
-Backends (``configs/corpus.yaml: ocr.backend``):
-- ``vlm``: vision LLM on rendered page images (:func:`convert_with_llm`), the chosen backend.
-- ``text_layer``: extract the PDF text layer with pypdfium2 (fast, CPU; formulas are usually lost).
-- ``marker`` / ``mineru``: run the OCR tool's command-line interface in a subprocess on Colab T4
-  (extras ``ocr-marker`` / ``ocr-mineru``). Calling the CLI instead of importing the tool keeps
-  its heavy, separately licensed stack and its pinned LLM SDK versions out of this package.
+Every page is rendered to an image and read by a vision LLM (:func:`convert_with_llm`): the textbook
+PDFs have no text layer. The model was chosen in the OCR spike (``scripts/ocr_spike.py``).
 
-Each conversion writes ``{book_id}.md`` and ``{book_id}.manifest.json`` (tool, version, command,
-time) under ``data/processed/md/`` so the corpus can be traced and rebuilt.
+Each conversion writes ``{book_id}.md`` and ``{book_id}.manifest.json`` (model, prompt
+version, tokens, failed pages) under ``data/processed/md/`` so the corpus can be traced and rebuilt.
 """
 
 import json
 import re
 import threading
 import time
-from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any
 
 from vimath_rag.eval.tracking import BudgetExceededError
 from vimath_rag.generation.llm import (
@@ -31,13 +26,9 @@ from vimath_rag.generation.prompts import OCR_PROMPT_VERSION
 from vimath_rag.ingest.pdf_pages import render_book_pages
 from vimath_rag.ingest.vlm_ocr import ocr_page
 
-Backend = Literal["vlm", "text_layer", "marker", "mineru"]
-
 # Marker --paginate_output puts a line "{N}" + 48 dashes before each page (N = 0-based page id).
 # Braces are optional here so that both renderings of the README format are accepted.
 _MARKER_PAGE_SEP_RE = re.compile(r"^\{?(\d+)\}?-{48}[ \t]*$", re.MULTILINE)
-
-
 _PAGE_MARKER_RE = re.compile(r"^<!-- page: (\d+) -->[ \t]*$", re.MULTILINE)
 
 
@@ -64,27 +55,6 @@ def split_paginated_markdown(markdown: str) -> list[tuple[int, str]]:
         end = nxt.start() if nxt is not None else len(markdown)
         pages.append((int(m[1]), markdown[m.end() : end].strip()))
     return pages
-
-
-def convert_pdf(
-    pdf_path: Path,
-    out_dir: Path,
-    *,
-    backend: Backend,
-    command: str | None = None,
-    pages: Sequence[int] | None = None,
-) -> Path:
-    """Convert ``pdf_path`` (optionally only ``pages``, 1-based) and return the Markdown path.
-
-    Args:
-        command: CLI template for the OCR backends with ``{pdf}`` and ``{out}`` placeholders
-            (``configs/corpus.yaml: ocr.<backend>.command``, TBD after the OCR spike).
-
-    TODO(M1): implement the three backends; turn each backend's page separators into
-    ``<!-- page: N -->`` markers; record tool name and version (``importlib.metadata``)
-    in the manifest.
-    """
-    raise NotImplementedError("TODO(M1): convert_pdf")
 
 
 def convert_with_llm(

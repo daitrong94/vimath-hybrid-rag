@@ -2,7 +2,7 @@
 
 Chỉ dùng để **khám phá**: xem nhanh chunk, thử tham số, vẽ hình nháp. Mọi logic tạo ra kết quả trong báo cáo phải nằm trong `src/` và `scripts/`, chạy bằng file cấu hình trong `configs/`.
 
-- Đặt tên: `NN_mo-ta-ngan.ipynb`, ví dụ `01_probe-pdf.ipynb`.
+- Đặt tên: `NN_mo-ta-ngan.ipynb`, ví dụ `01_thong-ke-chunk.ipynb`.
 - Ngoại lệ: các notebook `colab_*.ipynb` chỉ là trình chạy lệnh trên Colab (cài đặt, gọi `scripts/`, sao lưu kết quả sang Drive); không chứa logic.
   - `colab_dense.ipynb`: tạo chỉ mục bge-m3 + FAISS, tìm thử, so sánh BM25 và Dense ([mở trên Colab](https://colab.research.google.com/github/daitrong94/vimath-hybrid-rag/blob/main/notebooks/colab_dense.ipynb)).
   - `colab_ocr_spike.ipynb`: so sánh Marker và MinerU (đã xong, `scripts/ocr_spike.py`).

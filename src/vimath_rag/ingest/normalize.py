@@ -32,13 +32,15 @@ _TONE_RE = {
 
 
 def normalize_unicode(text: str) -> str:
-    """NFC-normalize, drop invisible characters, turn non-breaking spaces into spaces."""
-    text = _INVISIBLE_RE.sub("", unicodedata.normalize("NFC", text))
+    """NFC-normalize, drop invisible characters, turn non-breaking spaces (also written
+    ``&nbsp;``) into spaces."""
+    text = _INVISIBLE_RE.sub("", unicodedata.normalize("NFC", text)).replace("&nbsp;", " ")
     return re.sub("[\u00a0\u202f\u3000]", " ", text)
 
 
 def normalize_latex(text: str, *, unify_frac: bool = True, strip_left_right: bool = True) -> str:
-    """Canonicalize LaTeX inside ``$...$`` / ``$$...$$``: ``\\dfrac``/``\\tfrac`` -> ``\\frac``, drop
+    """Rewrite ``\\(...\\)`` / ``\\[...\\]`` as ``$...$`` / ``$$...$$`` and canonicalize the LaTeX
+    inside them: ``\\dfrac``/``\\tfrac`` -> ``\\frac``, drop
     ``\\left``/``\\right``, ``{,}`` -> ``,``, one style of thousands space, collapsed blanks."""
 
     def fix(m: re.Match[str]) -> str:
@@ -51,6 +53,8 @@ def normalize_latex(text: str, *, unify_frac: bool = True, strip_left_right: boo
         s = re.sub(r"(?<=\d)(?:\\ |\\,|~)(?=\d{3}(?!\d))", r"\\,", s)
         return re.sub(r"[ \t]+", " ", s)
 
+    text = re.sub(r"(?<!\\)\\[()]", "$", text)
+    text = re.sub(r"(?<!\\)\\[\[\]]", "$$", text)
     return _MATH_RE.sub(fix, text)
 
 

@@ -1,0 +1,2 @@
+# Manual OCR fixes for g7v2 (prompt ocr-v2), each checked against the page image. See g6v1.yaml.
+- { page: 69, find: "nên dãy có thể", replace: "nên đây có thể", reason: wrong word }

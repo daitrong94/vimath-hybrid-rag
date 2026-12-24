@@ -20,7 +20,6 @@ Bộ *Kết nối tri thức với cuộc sống* (NXB Giáo dục Việt Nam), 
 | `g9v1` | Toán 9 – Tập 1 | `toan9_tap1.pdf` | đủ, 123 trang | 2 |
 | `g9v2` | Toán 9 – Tập 2 | `toan9_tap2.pdf` | đủ, 134 trang | 1 |
 
-- Pipeline xử lý được cả PDF có lớp văn bản lẫn PDF ảnh (mục 3).
 - `printed_page_offset` = số trang PDF − số trang in trong sách, dùng để trích dẫn đúng số trang.
 - Cả 8 file đều chỉ là ảnh trang 1094×1536 px, không có lớp chữ.
 - Khi thay file PDF, bước convert tự render lại ảnh trang (so mã băm của file), nhưng phải kiểm tra lại `printed_page_offset` và `toc_pages`: bản Toán 8 – Tập 2 tải lại có ít hơn một trang lót.
@@ -75,47 +74,32 @@ Nội dung SGK thuộc bản quyền của nhà xuất bản và tác giả. Rep
 
 ```
 data/raw/{file}.pdf
-  └─ probe ─────► data/processed/probe/{book_id}.json
   └─ convert ───► data/processed/md/{book_id}.md (+ {book_id}.manifest.json)
-       └─ normalize + chunk ─► data/processed/chunks/chunks.jsonl (+ chunks.meta.json)
+       └─ normalize + chunk ─► data/processed/chunks/chunks.jsonl
 ```
 
-### 3.1 Probe (laptop)
-
-`uv run python scripts/build_corpus.py --stage probe` ghi thống kê cho từng trang:
-
-| Trường | Ý nghĩa |
-|---|---|
-| `page` | Số trang PDF (bắt đầu từ 1) |
-| `n_chars` | Số ký tự trong lớp văn bản |
-| `valid_syllable_ratio` | Tỉ lệ token là âm tiết tiếng Việt hợp lệ (phát hiện lỗi font TCVN3/VNI) |
-| `image_area_ratio` | Tỉ lệ diện tích trang bị ảnh che phủ |
-| `verdict` | `text` / `garbled` / `scanned` |
-
-Ngưỡng ban đầu trong `configs/corpus.yaml: probe` chỉ là phỏng đoán, cần hiệu chỉnh trên PDF thật.
-
-### 3.2 Convert (OCR bằng mô hình đọc ảnh)
+### 3.1 Convert (OCR bằng mô hình đọc ảnh)
 
 `uv run --extra ingest --extra llm python scripts/build_corpus.py --stage convert --books g6v1 --max-usd 0.5`
 
 - PDF chỉ là ảnh nên phải OCR toàn bộ. Mỗi trang được gửi tới `gpt-6-luna` qua API OpenAI (`configs/corpus.yaml: ocr.vlm`, prompt `ocr-v2`), nhiều trang cùng lúc, có cache và giới hạn chi phí. Chạy lại chỉ gửi các trang còn thiếu.
 - **Cách chọn:** so sánh Marker, MinerU, Gemini 3.8 Flash và 4 model OpenAI trên các trang mẫu, xem [kết quả so sánh](../results/tables/ocr_comparison_g6v1.md). Marker `fast` hỏng số mũ, MinerU `basic` mất chữ có dấu, Gemini miễn phí chỉ cho 20 lượt mỗi ngày.
 - Đầu ra: `data/processed/md/{book_id}.md` có mốc `<!-- page: N -->`, kèm `{book_id}.manifest.json` (model, prompt, thời gian, token từng trang, trang lỗi). Chi phí mỗi lần chạy ghi vào `results/tables/ocr_runs.csv`.
-- **Hạn chế đã biết:** model đôi khi đọc sai từ hoặc nhầm dấu chia hết `⋮` với dấu chia `:`, nên mỗi cuốn cần một file sửa lỗi (mục 3.3). Hiện mới có file cho `g6v1`; 7 tập còn lại chưa rà từng từ.
+- **Hạn chế đã biết:** model đôi khi đọc sai từ hoặc nhầm dấu chia hết `⋮` với dấu chia `:`, nên mỗi cuốn có thể có một file sửa lỗi (mục 3.2). `g6v1` đã rà riêng; ở 7 tập còn lại đã đối chiếu với ảnh trang các chunk dùng trong golden set, phần còn lại chưa rà từng từ.
 - **Bên thứ ba:** ảnh trang được gửi tới nhà cung cấp mô hình (Google: 20 trang ở gói miễn phí; OpenAI: cả 8 tập), do người thực hiện quyết định ngày 21/12/2026. Theo tài liệu của OpenAI, dữ liệu API mặc định không dùng để huấn luyện; request đặt `store=False`. Trang bản quyền của sách (PDF tr. 125) ghi không được sao chép, lưu trữ khi chưa có văn bản cho phép của NXB, nên cần nêu rõ cách dùng dữ liệu này với giảng viên và trong báo cáo.
 
-### 3.3 Sửa lỗi và chuẩn hóa
+### 3.2 Sửa lỗi và chuẩn hóa
 
 `uv run python scripts/build_corpus.py --stage chunk --books g6v1` lần lượt:
 
-1. Unicode NFC, bỏ ký tự vô hình.
+1. Unicode NFC, bỏ ký tự vô hình, đổi `&nbsp;` thành dấu cách.
 2. Áp dụng các chỗ sửa OCR trong `configs/ocr_corrections/{book_id}.yaml`. Mỗi mục đã đối chiếu với ảnh trang; script dừng nếu chuỗi cần sửa không còn khớp (ví dụ sau khi OCR lại).
-3. LaTeX: `\dfrac`, `\tfrac` → `\frac`; bỏ `\left`/`\right`; `{,}` → `,`; khoảng trắng hàng nghìn thống nhất là `\,`. Giữ dấu phẩy thập phân.
+3. LaTeX: `\(...\)` → `$...$`; `\dfrac`, `\tfrac` → `\frac`; bỏ `\left`/`\right`; `{,}` → `,`; khoảng trắng hàng nghìn thống nhất là `\,`. Giữ dấu phẩy thập phân.
 4. Bỏ dòng watermark.
 
 Kiểu đặt dấu thanh (`luỹ`/`lũy`), biến thể i/y và viết công thức thành chữ chỉ áp dụng cho **khóa tìm kiếm** (tuần BM25), văn bản hiển thị giữ nguyên.
 
-### 3.4 Chunk
+### 3.3 Chunk
 
 - **Chương và bài lấy từ mục lục** (`toc_pages` trong config, `ingest/toc.py`), không lấy từ tiêu đề trang. Script dừng nếu số bài không liên tục hoặc chương sai thứ tự, và cảnh báo các bài có trong mục lục nhưng không có nội dung. Bỏ bảng tra cứu, bảng giải thích thuật ngữ và trang xuất bản.
 - Trong mỗi bài, nhãn in đậm ("Ví dụ 1", "HĐ2", "3.14") và khung màu quyết định ranh giới. Mỗi định nghĩa, định lí, ví dụ (kèm lời giải), bài tập là một chunk; các đoạn giải thích liền nhau trong cùng mục được gộp tới `max_chars`.
@@ -123,7 +107,7 @@ Kiểu đặt dấu thanh (`luỹ`/`lũy`), biến thể i/y và viết công th
 - Bong bóng lời thoại được giữ trong chunk mà nó đi kèm, mở đầu bằng "Ghi chú:".
 - Đầu ra: `data/processed/chunks/{book_id}.jsonl` và `chunks.jsonl` (gộp mọi cuốn).
 
-**Corpus v1 (chạy 21/12/2026):** 8 tập, 1.006 trang, **4.247 chunk**: 2.225 bài tập, 970 giải thích, 541 ví dụ, 160 định lí/quy tắc, 172 định nghĩa, 151 phần mở đầu bài (`other`), 28 công thức. Có nội dung của cả 151 bài học. Bảng theo từng tập và các bước kiểm tra: [ocr_full_corpus.md](../results/tables/ocr_full_corpus.md).
+**Corpus v1 (cập nhật 24/12/2026):** 8 tập, 1.006 trang, **4.245 chunk**: 2.225 bài tập, 972 giải thích, 541 ví dụ, 159 định lí/quy tắc, 169 định nghĩa, 151 phần mở đầu bài (`other`), 28 công thức. Có nội dung của cả 151 bài học. Bảng theo từng tập và các bước kiểm tra: [ocr_full_corpus.md](../results/tables/ocr_full_corpus.md).
 
 ## 4. Lược đồ chunk
 

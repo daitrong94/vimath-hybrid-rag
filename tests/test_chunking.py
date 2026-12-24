@@ -124,6 +124,18 @@ def test_box_type_from_wording_then_section(section: str, box: str, expected: st
     assert [c.type.value for c in chunks] == [expected]
 
 
+def test_title_above_a_box_joins_the_box() -> None:
+    page = "**Định lí 1** (Tính chất số tròn)\n\n> Số tròn thì không méo.\n\n> Số méo là số không tròn."
+    chunks = _chunks(page)
+    assert [c.type.value for c in chunks] == ["theorem", "definition"]
+    assert chunks[0].text == "Định lí 1. (Tính chất số tròn)\n\nSố tròn thì không méo."
+
+
+def test_statement_above_a_box_stays_separate() -> None:
+    chunks = _chunks("**Định lí 1.** Số tròn thì không méo.\n\n> Số méo là số không tròn.")
+    assert [c.type.value for c in chunks] == ["theorem", "definition"]
+
+
 def test_toc_end_of_year_review_is_not_experiential() -> None:
     toc = TOC.replace("Bảng tra cứu", "Bài tập ôn tập cuối năm — 12\nBảng tra cứu").replace(
         "ngữ — 12", "ngữ — 13"
@@ -155,8 +167,13 @@ def test_normalize_latex_only_touches_math() -> None:
     assert normalize_latex(text) == r"\dfrac ngoài, $(\frac{1}{2}) = 0,5$ và $1\,000$"
 
 
+def test_normalize_latex_rewrites_bracket_delimiters() -> None:
+    assert normalize_latex(r"Cho \(\dfrac{1}{2}\) và \[x^2\]") == r"Cho $\frac{1}{2}$ và $$x^2$$"
+    assert normalize_latex(r"$\begin{cases}a\\[2pt]b\end{cases}$").count("$") == 2
+
+
 def test_normalize_unicode_composes_and_drops_invisible() -> None:
-    assert normalize_unicode("so\u0302\u0301\u200b\u00a01") == "số 1"
+    assert normalize_unicode("so\u0302\u0301\u200b\u00a01&nbsp;2") == "số 1 2"
 
 
 def test_split_page_markers() -> None:

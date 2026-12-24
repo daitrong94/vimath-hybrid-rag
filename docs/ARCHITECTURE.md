@@ -8,8 +8,7 @@
 flowchart TB
   subgraph OFF["Offline: xây dựng tri thức"]
     direction LR
-    PDF["PDF SGK<br/>data/raw/"] --> PROBE["probe<br/>text / garbled / scanned"]
-    PROBE --> CONV["convert<br/>text layer hoặc OCR (Colab T4)"]
+    PDF["PDF SGK<br/>data/raw/"] --> CONV["convert<br/>OCR bằng mô hình đọc ảnh"]
     CONV --> NORM["normalize<br/>NFC, dấu thanh, LaTeX"]
     NORM --> CHUNK["chunker<br/>bài/mục + metadata"]
     CHUNK --> CH[("chunks.jsonl")]
@@ -48,8 +47,7 @@ Hai giai đoạn:
 |---|---|---|
 | `config` | Đọc YAML trong `configs/`, nạp `.env` | PyYAML, python-dotenv |
 | `schemas` | Hợp đồng dữ liệu (pydantic): `Chunk`, `GoldItem`, `RetrievedChunk`, `Source`, `Usage`, `AnswerResult`; đọc/ghi JSONL; quy ước `chunk_id` | pydantic |
-| `ingest.probe` | Phân loại từng trang PDF: lớp văn bản tốt / lỗi font / scan | pypdfium2 |
-| `ingest.convert` | PDF → Markdown + LaTeX (lớp văn bản, hoặc OCR qua CLI của Marker/MinerU), chèn mốc trang `<!-- page: N -->` | pypdfium2; Marker/MinerU (Colab) |
+| `ingest.convert` | PDF → Markdown + LaTeX (OCR từng ảnh trang bằng mô hình đọc ảnh qua API), chèn mốc trang `<!-- page: N -->` | pypdfium2, openai |
 | `ingest.normalize` | Chuẩn hóa Unicode NFC, kiểu đặt dấu, biến thể i/y, LaTeX; bỏ header/footer | thư viện chuẩn |
 | `ingest.chunker` | Tách Chương → Bài → mục → khối; gán loại, metadata và `chunk_id` | thư viện chuẩn |
 | `retrievers.bm25` | BM25 trên âm tiết (hoặc từ ghép bằng underthesea) | bm25s |
@@ -71,10 +69,9 @@ Hai giai đoạn:
 
 | Sản phẩm | Đường dẫn | Tạo bởi | Dùng bởi | Commit? |
 |---|---|---|---|---|
-| PDF SGK | `data/raw/toan{6..9}_tap{1,2}.pdf` | người dùng tải | probe, convert | ❌ |
-| Báo cáo probe | `data/processed/probe/{book_id}.json` | `build_corpus --stage probe` | convert | ❌ |
+| PDF SGK | `data/raw/toan{6..9}_tap{1,2}.pdf` | người dùng tải | convert | ❌ |
 | Markdown + mốc trang | `data/processed/md/{book_id}.md`, `{book_id}.manifest.json` | `build_corpus --stage convert` | chunker | ❌ |
-| Chunk | `data/processed/chunks/chunks.jsonl` (+ `chunks.meta.json`) | `build_corpus --stage chunk` | chỉ mục, KG, đánh giá, API | ❌ |
+| Chunk | `data/processed/chunks/chunks.jsonl` | `build_corpus --stage chunk` | chỉ mục, KG, đánh giá, API | ❌ |
 | Chỉ mục BM25 / FAISS | `data/processed/indexes/{bm25,dense}/` | `build_index` | retrievers | ❌ |
 | Đồ thị kiến thức | `data/kg/graph.json` (nguồn: `data/kg/curated/*.csv`) | `build_kg` | graph retriever | ✅ chỉ cấu trúc |
 | Golden set | `data/golden_set/golden_v1.jsonl` | gán nhãn thủ công | đánh giá | ✅ câu hỏi + id |
@@ -115,7 +112,7 @@ Lược đồ đầy đủ: [`src/vimath_rag/schemas.py`](../src/vimath_rag/sche
 
 ### 5.2 Dense
 
-- `BAAI/bge-m3` qua sentence-transformers; vector chuẩn hóa L2; FAISS `IndexFlatIP` (tìm kiếm chính xác, vì corpus nhỏ: 4.247 chunk).
+- `BAAI/bge-m3` qua sentence-transformers; vector chuẩn hóa L2; FAISS `IndexFlatIP` (tìm kiếm chính xác, vì corpus nhỏ: 4.245 chunk).
 - bge-m3 không cần tiền tố chỉ dẫn (instruction) cho câu truy vấn.
 - Văn bản mã hóa: tên bài và mục (`context_fields`) rồi đến nội dung chunk, giống BM25; tối đa 1024 token (48 chunk dài hơn 512 token); `build_index.py` in số chunk vẫn bị cắt.
 - Lọc theo lớp ngay trong FAISS (`IDSelectorBatch`), trước khi cắt top-k.
@@ -154,7 +151,7 @@ Lược đồ đầy đủ: [`src/vimath_rag/schemas.py`](../src/vimath_rag/sche
 
 | File | Điều khiển |
 |---|---|
-| `configs/corpus.yaml` | Danh sách sách, ngưỡng probe, backend OCR, chuẩn hóa, quy tắc tách chunk, xây dựng KG |
+| `configs/corpus.yaml` | Danh sách sách, mô hình OCR, chuẩn hóa, quy tắc tách chunk, xây dựng KG |
 | `configs/retrievers.yaml` | Tham số BM25 / dense / graph / hybrid / reranker, lọc theo lớp, định nghĩa các `method` |
 | `configs/models.yaml` | Mô hình embedding, reranker, các LLM (`dev`, `final`, `judge`, `local`), bảng giá, cache |
 | `configs/eval.yaml` | Golden set, split, phương pháp, k, độ đo, ngân sách, thống kê, thư mục kết quả |
@@ -163,8 +160,8 @@ Lược đồ đầy đủ: [`src/vimath_rag/schemas.py`](../src/vimath_rag/sche
 
 | Môi trường | Dùng cho | Cài đặt |
 |---|---|---|
-| Laptop (CPU, Windows) | probe, chunk, BM25, KG, đánh giá phần không cần mô hình, demo | `uv sync --extra ingest --extra llm --extra demo` |
-| Google Colab (T4) | Dense (mã hóa, truy vấn, đánh giá), rerank; OCR (Marker/MinerU); fine-tune embedding (tùy chọn) | `pip install -e ".[ml]"`; OCR: `pip install -e ".[ingest,ocr-marker]"` hoặc `".[ingest,ocr-mineru]"` |
+| Laptop (CPU, Windows) | OCR qua API, chunk, BM25, KG, đánh giá phần không cần mô hình, demo | `uv sync --extra ingest --extra llm --extra demo` |
+| Google Colab (T4) | Dense (mã hóa, truy vấn, đánh giá), rerank; so sánh Marker/MinerU (đã xong); fine-tune embedding (tùy chọn) | `pip install -e ".[ml]"`; OCR: `pip install -e ".[ingest,ocr-marker]"` hoặc `".[ingest,ocr-mineru]"` |
 | GitHub Actions | ruff + pytest + kiểm tra không commit dữ liệu SGK | `uv sync --locked` (core + dev) |
 
 Hai extra `ocr-*` xung đột phiên bản với extra `llm` (marker-pdf và mineru yêu cầu SDK OpenAI/Anthropic/Gemini cũ hơn), nên được khai báo `conflicts` trong `pyproject.toml` và cài trong môi trường riêng.
