@@ -146,11 +146,10 @@ chunking:
 
 kg_build:
   schema: data/kg/schema.yaml
-  curated_dir: data/kg/curated # lessons.csv, concepts.csv, edges.csv (hand-curated, committed)
-  candidates_dir: data/kg/candidates # LLM-suggested candidates: names + chunk ids only, no textbook text
+  curated_dir: data/kg/curated # concepts.csv, edges.csv: edited by hand
+  derived_dir: data/kg/derived # lessons.csv, usage.csv: written by build_kg.py --derive
   output: data/kg/graph.json
-  curriculum_seed: null # TBD: concept list from Chương trình GDPT 2018 (Thông tư 32/2018/TT-BGDĐT)
-  # Every lesson opens with a "KHÁI NIỆM, THUẬT NGỮ" box listing its concepts (e.g. Bài 8:
-  # Chia hết, Ước, Bội): seed for concept nodes + appears_in_lesson(role=introduced).
-  lesson_concept_box: 'KHÁI NIỆM,\s*THUẬT NGỮ'
-  extraction_llm: dev # key under `llm` in configs/models.yaml
+  review_sheet: data/processed/kg_review.md
+  # Rows kept in the graph. Use [accepted] alone once the draft has been reviewed.
+  statuses: [accepted, candidate]
+  usage_min_chunks: 2 # chunks of a lesson that must name a concept for appears_in_lesson (used)

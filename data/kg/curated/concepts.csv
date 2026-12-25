@@ -1,0 +1,281 @@
+id,name,kind,grade_introduced,introduced_in,aliases,status
+tam-giac,Tam giác,concept,1,,hình tam giác,candidate
+hinh-tron,Hình tròn,concept,1,,,candidate
+chu-vi,Chu vi,concept,3,,,candidate
+dien-tich,Diện tích,concept,3,,,candidate
+hai-duong-thang-vuong-goc,Hai đường thẳng vuông góc,concept,4,,đường thẳng vuông góc; vuông góc với nhau; vuông góc,candidate
+phan-so,Phân số,concept,4,,tử số; mẫu số,candidate
+so-thap-phan,Số thập phân,concept,5,,,candidate
+the-tich,Thể tích,concept,5,,,candidate
+chu-vi-dien-tich-hinh-tron,Chu vi và diện tích hình tròn,formula,5,,chu vi hình tròn; diện tích hình tròn; chu vi đường tròn; độ dài đường tròn,candidate
+tap-hop,Tập hợp,concept,6,g6-b01,phần tử; phần tử của tập hợp,candidate
+so-tu-nhien,Số tự nhiên,concept,6,g6-b01,tập hợp số tự nhiên; tập hợp các số tự nhiên,candidate
+he-thap-phan,Hệ thập phân,concept,6,g6-b02,giá trị của chữ số; giá trị các chữ số,candidate
+so-la-ma,Số La Mã,concept,6,g6-b02,chữ số La Mã,candidate
+thu-tu-so-tu-nhien,Thứ tự trong tập hợp số tự nhiên,property,6,g6-b03,số liền trước; số liền sau; hai số tự nhiên liên tiếp; tia số; so sánh hai số tự nhiên,candidate
+cong-tru-so-tu-nhien,Phép cộng và phép trừ số tự nhiên,concept,6,g6-b04,cộng hai số tự nhiên; trừ hai số tự nhiên; phép cộng số tự nhiên; phép trừ số tự nhiên; số bị trừ; số trừ,candidate
+tinh-chat-phep-cong,Tính chất của phép cộng,property,6,g6-b04,tính chất giao hoán của phép cộng; tính chất kết hợp của phép cộng,candidate
+nhan-chia-so-tu-nhien,Phép nhân và phép chia số tự nhiên,concept,6,g6-b05,nhân hai số tự nhiên; chia hai số tự nhiên; phép nhân số tự nhiên; phép chia số tự nhiên,candidate
+tinh-chat-phep-nhan,Tính chất của phép nhân,property,6,g6-b05,tính chất giao hoán của phép nhân; tính chất kết hợp của phép nhân; tính chất phân phối; tính chất phân phối của phép nhân đối với phép cộng,candidate
+phep-chia-co-du,Phép chia có dư,concept,6,g6-b05,số dư; phép chia hết và phép chia có dư,candidate
+luy-thua,Luỹ thừa với số mũ tự nhiên,concept,6,g6-b06,luỹ thừa; cơ số; số mũ,candidate
+nhan-chia-luy-thua-cung-co-so,Nhân và chia hai luỹ thừa cùng cơ số,formula,6,g6-b06,nhân hai luỹ thừa cùng cơ số; chia hai luỹ thừa cùng cơ số; luỹ thừa cùng cơ số,candidate
+thu-tu-thuc-hien-phep-tinh,Thứ tự thực hiện các phép tính,method,6,g6-b07,thứ tự thực hiện phép tính,candidate
+quan-he-chia-het,Quan hệ chia hết,concept,6,g6-b08,chia hết; tính chia hết; phép chia hết,candidate
+uoc-va-boi,Ước và bội,concept,6,g6-b08,ước; bội; ước số; bội số,candidate
+tinh-chat-chia-het-cua-mot-tong,Tính chất chia hết của một tổng,property,6,g6-b08,tính chất chia hết,candidate
+dau-hieu-chia-het,Dấu hiệu chia hết,property,6,g6-b09,dấu hiệu chia hết cho 2; dấu hiệu chia hết cho 5; dấu hiệu chia hết cho 3; dấu hiệu chia hết cho 9; tổng các chữ số,candidate
+so-nguyen-to,Số nguyên tố,concept,6,g6-b10,,candidate
+hop-so,Hợp số,concept,6,g6-b10,,candidate
+phan-tich-ra-thua-so-nguyen-to,Phân tích một số ra thừa số nguyên tố,method,6,g6-b10,phân tích ra thừa số nguyên tố; thừa số nguyên tố; sơ đồ cây; sơ đồ cột,candidate
+uoc-chung,Ước chung,concept,6,g6-b11,ƯC,candidate
+ucln,Ước chung lớn nhất,concept,6,g6-b11,ƯCLN,candidate
+hai-so-nguyen-to-cung-nhau,Hai số nguyên tố cùng nhau,concept,6,g6-b11,nguyên tố cùng nhau,candidate
+phan-so-toi-gian,Phân số tối giản,concept,6,g6-b11,rút gọn về phân số tối giản,candidate
+thuat-toan-euclid,Thuật toán Euclid tìm ƯCLN,method,6,g6-b11,thuật toán Euclid; thuật toán Ơ-clít,candidate
+boi-chung,Bội chung,concept,6,g6-b12,,candidate
+bcnn,Bội chung nhỏ nhất,concept,6,g6-b12,BCNN,candidate
+so-nguyen,Số nguyên,concept,6,g6-b13,tập hợp số nguyên; tập hợp các số nguyên; số nguyên âm; số nguyên dương; số âm,candidate
+truc-so,Trục số,concept,6,g6-b13,chiều dương; chiều âm,candidate
+thu-tu-so-nguyen,Thứ tự trong tập hợp số nguyên,property,6,g6-b13,so sánh hai số nguyên; thứ tự trong tập số nguyên,candidate
+so-doi,Số đối,concept,6,g6-b14,hai số đối nhau; đối nhau,candidate
+cong-so-nguyen,Phép cộng số nguyên,method,6,g6-b14,cộng hai số nguyên; cộng hai số nguyên âm; cộng hai số nguyên cùng dấu; cộng hai số nguyên khác dấu,candidate
+tru-so-nguyen,Phép trừ số nguyên,method,6,g6-b14,trừ hai số nguyên,candidate
+quy-tac-dau-ngoac,Quy tắc dấu ngoặc,property,6,g6-b15,bỏ dấu ngoặc; bỏ ngoặc,candidate
+nhan-so-nguyen,Phép nhân số nguyên,method,6,g6-b16,nhân hai số nguyên; nhân hai số nguyên âm; nhân hai số nguyên cùng dấu; nhân hai số nguyên khác dấu; tích của hai số nguyên,candidate
+uoc-boi-cua-so-nguyen,Ước và bội của một số nguyên,concept,6,g6-b17,ước của số nguyên; bội của số nguyên; phép chia hết số nguyên,candidate
+tam-giac-deu,Tam giác đều,concept,6,g6-b18,hình tam giác đều,candidate
+hinh-vuong,Hình vuông,concept,6,g6-b18,,candidate
+luc-giac-deu,Hình lục giác đều,concept,6,g6-b18,lục giác đều,candidate
+hinh-chu-nhat,Hình chữ nhật,concept,6,g6-b19,,candidate
+hinh-thoi,Hình thoi,concept,6,g6-b19,,candidate
+hinh-binh-hanh,Hình bình hành,concept,6,g6-b19,,candidate
+hinh-thang-can,Hình thang cân,concept,6,g6-b19,,candidate
+chu-vi-dien-tich-tu-giac,Chu vi và diện tích của một số tứ giác,formula,6,g6-b20,diện tích hình vuông; diện tích hình chữ nhật; diện tích hình thang; diện tích hình bình hành; diện tích hình thoi; chu vi hình vuông; chu vi hình chữ nhật; chu vi hình thang; chu vi hình bình hành; chu vi hình thoi,candidate
+truc-doi-xung,Trục đối xứng,concept,6,g6-b21,hình có trục đối xứng,candidate
+tam-doi-xung,Tâm đối xứng,concept,6,g6-b22,hình có tâm đối xứng,candidate
+phan-so-bang-nhau,Phân số bằng nhau,concept,6,g6-b23,hai phân số bằng nhau; quy tắc bằng nhau của hai phân số,candidate
+tinh-chat-co-ban-cua-phan-so,Tính chất cơ bản của phân số,property,6,g6-b23,,candidate
+rut-gon-phan-so,Rút gọn phân số,method,6,g6-b23,rút gọn các phân số,candidate
+quy-dong-mau,Quy đồng mẫu nhiều phân số,method,6,g6-b24,quy đồng mẫu; quy đồng mẫu số; quy đồng mẫu các phân số; mẫu chung; mẫu số chung,candidate
+so-sanh-phan-so,So sánh phân số,method,6,g6-b24,so sánh hai phân số,candidate
+hon-so,Hỗn số dương,concept,6,g6-b24,hỗn số,candidate
+cong-tru-phan-so,Phép cộng và phép trừ phân số,method,6,g6-b25,cộng hai phân số; trừ hai phân số; phép cộng phân số; phép trừ phân số,candidate
+nhan-chia-phan-so,Phép nhân và phép chia phân số,method,6,g6-b26,nhân hai phân số; chia hai phân số; phép nhân phân số; phép chia phân số,candidate
+phan-so-nghich-dao,Phân số nghịch đảo,concept,6,g6-b26,số nghịch đảo,candidate
+gia-tri-phan-so-cua-mot-so,Tìm giá trị phân số của một số,method,6,g6-b27,giá trị phân số của một số; giá trị phân số của một số cho trước,candidate
+tim-mot-so-biet-gia-tri-phan-so,Tìm một số biết giá trị phân số của nó,method,6,g6-b27,tìm một số biết giá trị phân số của số đó; biết giá trị phân số của nó,candidate
+phan-so-thap-phan,Phân số thập phân,concept,6,g6-b28,,candidate
+so-thap-phan-am,Số thập phân âm,concept,6,g6-b28,so sánh hai số thập phân; so sánh số thập phân,candidate
+tinh-toan-so-thap-phan,Phép tính với số thập phân,method,6,g6-b29,"cộng hai số thập phân; trừ hai số thập phân; nhân hai số thập phân; chia hai số thập phân; phép cộng, trừ số thập phân; phép nhân số thập phân; phép chia số thập phân",candidate
+lam-tron-so,Làm tròn số,method,6,g6-b30,làm tròn số thập phân; làm tròn; hàng làm tròn,candidate
+uoc-luong,Ước lượng kết quả,method,6,g6-b30,ước lượng; ước tính; ước chừng,candidate
+ti-so,Tỉ số,concept,6,g6-b31,tỉ số của hai số,candidate
+ti-so-phan-tram,Tỉ số phần trăm,concept,6,g6-b31,phần trăm,candidate
+duong-thang,Điểm và đường thẳng,concept,6,g6-b32,đường thẳng; điểm thuộc đường thẳng; đường thẳng đi qua hai điểm,candidate
+ba-diem-thang-hang,Ba điểm thẳng hàng,concept,6,g6-b32,thẳng hàng,candidate
+hai-duong-thang-cat-nhau,Hai đường thẳng cắt nhau,concept,6,g6-b32,giao điểm,candidate
+hai-duong-thang-song-song,Hai đường thẳng song song,concept,6,g6-b32,đường thẳng song song,candidate
+diem-nam-giua-hai-diem,Điểm nằm giữa hai điểm,concept,6,g6-b33,nằm giữa hai điểm,candidate
+tia,Tia,concept,6,g6-b33,tia gốc,candidate
+hai-tia-doi-nhau,Hai tia đối nhau,concept,6,g6-b33,tia đối,candidate
+doan-thang,Đoạn thẳng,concept,6,g6-b34,mút của đoạn thẳng,candidate
+do-dai-doan-thang,Độ dài đoạn thẳng,concept,6,g6-b34,so sánh độ dài hai đoạn thẳng,candidate
+trung-diem,Trung điểm của đoạn thẳng,concept,6,g6-b35,trung điểm,candidate
+goc,Góc,concept,6,g6-b36,đỉnh của góc; cạnh của góc,candidate
+diem-trong-cua-goc,Điểm trong của góc,concept,6,g6-b36,điểm trong của một góc,candidate
+so-do-goc,Số đo góc,concept,6,g6-b37,số đo của góc; đo góc; thước đo góc,candidate
+goc-vuong-nhon-tu-bet,"Góc vuông, góc nhọn, góc tù, góc bẹt",concept,6,g6-b37,góc vuông; góc nhọn; góc tù; góc bẹt; các góc đặc biệt,candidate
+du-lieu-thong-ke,Dữ liệu và thu thập dữ liệu,concept,6,g6-b38,dữ liệu; số liệu; thu thập dữ liệu; dữ liệu thống kê,candidate
+bang-thong-ke,Bảng thống kê,concept,6,g6-b39,,candidate
+bieu-do-tranh,Biểu đồ tranh,concept,6,g6-b39,,candidate
+bieu-do-cot,Biểu đồ cột,concept,6,g6-b40,,candidate
+bieu-do-cot-kep,Biểu đồ cột kép,concept,6,g6-b41,,candidate
+ket-qua-co-the,Kết quả có thể,concept,6,g6-b42,tập các kết quả có thể; tập tất cả các kết quả có thể,candidate
+su-kien,"Sự kiện trong trò chơi, thí nghiệm",concept,6,g6-b42,sự kiện,candidate
+xac-suat-thuc-nghiem,Xác suất thực nghiệm,concept,6,g6-b43,,candidate
+so-huu-ti,Số hữu tỉ,concept,7,g7-b01,tập hợp các số hữu tỉ; tập hợp số hữu tỉ,candidate
+thu-tu-so-huu-ti,Thứ tự trong tập hợp số hữu tỉ,property,7,g7-b01,so sánh hai số hữu tỉ; thứ tự trong tập hợp các số hữu tỉ,candidate
+phep-tinh-so-huu-ti,"Cộng, trừ, nhân, chia số hữu tỉ",method,7,g7-b02,cộng và trừ hai số hữu tỉ; nhân và chia hai số hữu tỉ; cộng hai số hữu tỉ; nhân hai số hữu tỉ,candidate
+luy-thua-cua-tich-va-thuong,Luỹ thừa của một tích và của một thương,formula,7,g7-b03,luỹ thừa của một tích; luỹ thừa của một thương; luỹ thừa của tích; luỹ thừa của thương,candidate
+luy-thua-cua-luy-thua,Luỹ thừa của luỹ thừa,formula,7,g7-b03,luỹ thừa của một luỹ thừa,candidate
+dang-thuc,Đẳng thức,concept,7,g7-b04,vế trái; vế phải,candidate
+quy-tac-chuyen-ve,Quy tắc chuyển vế,property,7,g7-b04,chuyển vế,candidate
+so-thap-phan-vo-han-tuan-hoan,Số thập phân vô hạn tuần hoàn,concept,7,g7-b05,số thập phân hữu hạn; chu kì,candidate
+lam-tron-theo-do-chinh-xac,Làm tròn số căn cứ vào độ chính xác cho trước,method,7,g7-b05,độ chính xác; làm tròn số với độ chính xác cho trước,candidate
+so-vo-ti,Số vô tỉ,concept,7,g7-b06,số thập phân vô hạn không tuần hoàn,candidate
+can-bac-hai-so-hoc,Căn bậc hai số học,concept,7,g7-b06,,candidate
+so-thuc,Số thực,concept,7,g7-b07,tập hợp các số thực; trục số thực; tập hợp số thực,candidate
+gia-tri-tuyet-doi,Giá trị tuyệt đối,concept,7,g7-b07,giá trị tuyệt đối của một số thực,candidate
+hai-goc-ke-bu,Hai góc kề bù,concept,7,g7-b08,kề bù; góc kề bù,candidate
+hai-goc-doi-dinh,Hai góc đối đỉnh,concept,7,g7-b08,đối đỉnh; góc đối đỉnh,candidate
+tia-phan-giac,Tia phân giác của một góc,concept,7,g7-b08,tia phân giác; đường phân giác của góc; đường phân giác của một góc,candidate
+goc-so-le-trong,Hai góc so le trong,concept,7,g7-b09,góc so le trong; so le trong,candidate
+goc-dong-vi,Hai góc đồng vị,concept,7,g7-b09,góc đồng vị; đồng vị,candidate
+dau-hieu-hai-duong-thang-song-song,Dấu hiệu nhận biết hai đường thẳng song song,theorem,7,g7-b09,,candidate
+tien-de-euclid,Tiên đề Euclid,theorem,7,g7-b10,tiên đề Euclid về đường thẳng song song,candidate
+tinh-chat-hai-duong-thang-song-song,Tính chất của hai đường thẳng song song,theorem,7,g7-b10,,candidate
+dinh-li,Định lí và chứng minh định lí,concept,7,g7-b11,giả thiết; kết luận của định lí; chứng minh định lí; chứng minh một định lí,candidate
+tong-ba-goc-trong-tam-giac,Tổng ba góc trong một tam giác,theorem,7,g7-b12,tổng các góc trong một tam giác; tổng ba góc của một tam giác,candidate
+tam-giac-vuong,Tam giác vuông,concept,7,g7-b12,cạnh huyền; cạnh góc vuông,candidate
+hai-goc-phu-nhau,Hai góc phụ nhau,concept,7,g7-b12,phụ nhau; góc phụ nhau,candidate
+hai-tam-giac-bang-nhau,Hai tam giác bằng nhau,concept,7,g7-b13,tam giác bằng nhau,candidate
+truong-hop-bang-nhau-ccc,Trường hợp bằng nhau cạnh - cạnh - cạnh,theorem,7,g7-b13,c.c.c; trường hợp bằng nhau thứ nhất của tam giác,candidate
+truong-hop-bang-nhau-cgc,Trường hợp bằng nhau cạnh - góc - cạnh,theorem,7,g7-b14,c.g.c; trường hợp bằng nhau thứ hai của tam giác; góc xen giữa,candidate
+truong-hop-bang-nhau-gcg,Trường hợp bằng nhau góc - cạnh - góc,theorem,7,g7-b14,g.c.g; trường hợp bằng nhau thứ ba của tam giác,candidate
+truong-hop-bang-nhau-tam-giac-vuong,Các trường hợp bằng nhau của tam giác vuông,theorem,7,g7-b15,trường hợp bằng nhau của tam giác vuông; trường hợp bằng nhau đặc biệt của tam giác vuông,candidate
+tam-giac-can,Tam giác cân,concept,7,g7-b16,góc ở đáy; hai góc ở đáy,candidate
+duong-trung-truc,Đường trung trực của đoạn thẳng,concept,7,g7-b16,đường trung trực; đường trung trực của một đoạn thẳng,candidate
+phan-loai-du-lieu,Phân loại dữ liệu và tính đại diện,concept,7,g7-b17,phân loại dữ liệu; tính đại diện của dữ liệu; tính đại diện,candidate
+bieu-do-hinh-quat-tron,Biểu đồ hình quạt tròn,concept,7,g7-b18,biểu đồ quạt tròn,candidate
+bieu-do-doan-thang,Biểu đồ đoạn thẳng,concept,7,g7-b19,,candidate
+ti-le-thuc,Tỉ lệ thức,concept,7,g7-b20,lập tỉ lệ thức,candidate
+tinh-chat-ti-le-thuc,Tính chất của tỉ lệ thức,property,7,g7-b20,,candidate
+day-ti-so-bang-nhau,Dãy tỉ số bằng nhau,property,7,g7-b21,tính chất của dãy tỉ số bằng nhau; tính chất của dãy hai tỉ số bằng nhau; tính chất dãy tỉ số bằng nhau,candidate
+dai-luong-ti-le-thuan,Đại lượng tỉ lệ thuận,concept,7,g7-b22,tỉ lệ thuận,candidate
+dai-luong-ti-le-nghich,Đại lượng tỉ lệ nghịch,concept,7,g7-b23,tỉ lệ nghịch,candidate
+bieu-thuc-dai-so,Biểu thức đại số,concept,7,g7-b24,biểu thức số; biến số của biểu thức,candidate
+gia-tri-cua-bieu-thuc-dai-so,Giá trị của biểu thức đại số,concept,7,g7-b24,giá trị của biểu thức,candidate
+don-thuc,Đơn thức,concept,7,g7-b25,đơn thức một biến; đơn thức thu gọn; bậc của đơn thức; bậc của một đơn thức; phần biến,candidate
+da-thuc,Đa thức,concept,7,g7-b25,đa thức một biến; đa thức thu gọn; thu gọn đa thức; sắp xếp đa thức; hạng tử của đa thức,candidate
+bac-cua-da-thuc,Bậc và các hệ số của đa thức,concept,7,g7-b25,bậc của đa thức; bậc của một đa thức; hệ số cao nhất; hệ số tự do,candidate
+nghiem-cua-da-thuc,Nghiệm của đa thức một biến,concept,7,g7-b25,nghiệm của đa thức; nghiệm của một đa thức,candidate
+cong-tru-da-thuc,Phép cộng và phép trừ đa thức,method,7,g7-b26,cộng hai đa thức; trừ hai đa thức; cộng và trừ hai đa thức; cộng hai đa thức một biến; trừ hai đa thức một biến; phép cộng và phép trừ đa thức một biến; tổng của hai đa thức; hiệu của hai đa thức,candidate
+nhan-da-thuc,Phép nhân đa thức,method,7,g7-b27,phép nhân đa thức một biến; nhân hai đa thức; nhân đơn thức với đa thức; nhân đa thức với đa thức; nhân hai đơn thức; tích của hai đa thức; tích hai đa thức,candidate
+chia-da-thuc-mot-bien,Phép chia đa thức một biến,method,7,g7-b28,chia đa thức cho đa thức; đa thức chia; đa thức bị chia; đa thức dư; phép chia đa thức,candidate
+bien-co,Biến cố,concept,7,g7-b29,biến cố ngẫu nhiên; biến cố chắc chắn; biến cố không thể,candidate
+xac-suat,Xác suất của biến cố,concept,7,g7-b30,xác suất,candidate
+bien-co-dong-kha-nang,Biến cố đồng khả năng,concept,7,g7-b30,đồng khả năng,candidate
+goc-va-canh-doi-dien-trong-tam-giac,Quan hệ giữa góc và cạnh đối diện trong tam giác,theorem,7,g7-b31,góc đối diện với cạnh lớn hơn; cạnh đối diện với góc lớn hơn; cạnh đối diện; góc đối diện,candidate
+duong-vuong-goc-va-duong-xien,Đường vuông góc và đường xiên,theorem,7,g7-b32,đường xiên; quan hệ giữa đường vuông góc và đường xiên,candidate
+khoang-cach-tu-diem-den-duong-thang,Khoảng cách từ một điểm đến một đường thẳng,concept,7,g7-b32,khoảng cách từ điểm đến đường thẳng; khoảng cách từ một điểm đến đường thẳng,candidate
+bat-dang-thuc-tam-giac,Bất đẳng thức tam giác,theorem,7,g7-b33,quan hệ giữa ba cạnh của một tam giác; độ dài ba cạnh của một tam giác,candidate
+duong-trung-tuyen,Đường trung tuyến của tam giác,concept,7,g7-b34,đường trung tuyến; trung tuyến; ba đường trung tuyến,candidate
+trong-tam,Trọng tâm của tam giác,theorem,7,g7-b34,trọng tâm; sự đồng quy của ba đường trung tuyến,candidate
+duong-phan-giac-cua-tam-giac,Đường phân giác của tam giác,concept,7,g7-b34,đường phân giác; ba đường phân giác; sự đồng quy của ba đường phân giác,candidate
+ba-duong-trung-truc-cua-tam-giac,Sự đồng quy của ba đường trung trực trong tam giác,theorem,7,g7-b35,ba đường trung trực; đường trung trực của tam giác; sự đồng quy của ba đường trung trực,candidate
+duong-cao-cua-tam-giac,Đường cao của tam giác,concept,7,g7-b35,đường cao; ba đường cao; sự đồng quy của ba đường cao,candidate
+truc-tam,Trực tâm của tam giác,concept,7,g7-b35,trực tâm,candidate
+hinh-hop-chu-nhat,Hình hộp chữ nhật,concept,7,g7-b36,,candidate
+hinh-lap-phuong,Hình lập phương,concept,7,g7-b36,,candidate
+dien-tich-the-tich-hinh-hop,"Diện tích xung quanh và thể tích của hình hộp chữ nhật, hình lập phương",formula,7,g7-b36,diện tích xung quanh của hình hộp chữ nhật; diện tích xung quanh của hình lập phương; thể tích hình hộp chữ nhật; thể tích hình lập phương; thể tích của hình hộp chữ nhật; thể tích của hình lập phương,candidate
+hinh-lang-tru-dung,Hình lăng trụ đứng,concept,7,g7-b37,lăng trụ đứng; hình lăng trụ đứng tam giác; hình lăng trụ đứng tứ giác,candidate
+dien-tich-the-tich-lang-tru-dung,Diện tích xung quanh và thể tích của hình lăng trụ đứng,formula,7,g7-b37,diện tích xung quanh của hình lăng trụ đứng; thể tích của hình lăng trụ đứng; diện tích xung quanh của hình lăng trụ đứng tam giác; thể tích của hình lăng trụ đứng tam giác; diện tích xung quanh của hình lăng trụ đứng tứ giác; thể tích của hình lăng trụ đứng tứ giác,candidate
+don-thuc-dong-dang,Đơn thức đồng dạng,concept,8,g8-b01,hai đơn thức đồng dạng; cộng và trừ đơn thức đồng dạng; cộng hai đơn thức đồng dạng,candidate
+chia-da-thuc-cho-don-thuc,Phép chia đa thức cho đơn thức,method,8,g8-b05,chia đa thức cho đơn thức; chia đơn thức cho đơn thức; chia một đa thức cho một đơn thức; phép chia đa thức cho đơn thức,candidate
+hang-dang-thuc,Hằng đẳng thức,concept,8,g8-b06,hằng đẳng thức đáng nhớ; bảy hằng đẳng thức đáng nhớ; khai triển,candidate
+hieu-hai-binh-phuong,Hiệu hai bình phương,formula,8,g8-b06,,candidate
+binh-phuong-cua-mot-tong,Bình phương của một tổng,formula,8,g8-b06,bình phương một tổng,candidate
+binh-phuong-cua-mot-hieu,Bình phương của một hiệu,formula,8,g8-b06,bình phương một hiệu,candidate
+lap-phuong-cua-mot-tong,Lập phương của một tổng,formula,8,g8-b07,lập phương một tổng,candidate
+lap-phuong-cua-mot-hieu,Lập phương của một hiệu,formula,8,g8-b07,lập phương một hiệu,candidate
+tong-hai-lap-phuong,Tổng hai lập phương,formula,8,g8-b08,,candidate
+hieu-hai-lap-phuong,Hiệu hai lập phương,formula,8,g8-b08,,candidate
+phan-tich-da-thuc-thanh-nhan-tu,Phân tích đa thức thành nhân tử,method,8,g8-b09,phân tích thành nhân tử; đặt nhân tử chung; nhân tử chung; nhóm các hạng tử; nhóm hạng tử,candidate
+tu-giac,Tứ giác,concept,8,g8-b10,tứ giác lồi,candidate
+tong-cac-goc-cua-tu-giac,Tổng các góc của một tứ giác,theorem,8,g8-b10,tổng bốn góc của một tứ giác,candidate
+hinh-thang,Hình thang,concept,8,g8-b11,hình thang vuông; đáy lớn; đáy nhỏ,candidate
+tinh-chat-hinh-thang-can,Tính chất và dấu hiệu nhận biết hình thang cân,theorem,8,g8-b11,tính chất của hình thang cân; dấu hiệu nhận biết hình thang cân,candidate
+tinh-chat-hinh-binh-hanh,Tính chất của hình bình hành,theorem,8,g8-b12,,candidate
+dau-hieu-hinh-binh-hanh,Dấu hiệu nhận biết hình bình hành,theorem,8,g8-b12,,candidate
+tinh-chat-hinh-chu-nhat,Tính chất và dấu hiệu nhận biết hình chữ nhật,theorem,8,g8-b13,tính chất của hình chữ nhật; dấu hiệu nhận biết hình chữ nhật,candidate
+tinh-chat-hinh-thoi,Tính chất và dấu hiệu nhận biết hình thoi,theorem,8,g8-b14,tính chất của hình thoi; dấu hiệu nhận biết hình thoi,candidate
+tinh-chat-hinh-vuong,Tính chất và dấu hiệu nhận biết hình vuông,theorem,8,g8-b14,tính chất của hình vuông; dấu hiệu nhận biết hình vuông,candidate
+ti-so-cua-hai-doan-thang,Tỉ số của hai đoạn thẳng,concept,8,g8-b15,tỉ số hai đoạn thẳng,candidate
+doan-thang-ti-le,Đoạn thẳng tỉ lệ,concept,8,g8-b15,các đoạn thẳng tỉ lệ,candidate
+dinh-li-thales,Định lí Thalès trong tam giác,theorem,8,g8-b15,định lí Thalès; định lí Ta-lét,candidate
+dinh-li-thales-dao,Định lí Thalès đảo,theorem,8,g8-b15,,candidate
+duong-trung-binh-cua-tam-giac,Đường trung bình của tam giác,concept,8,g8-b16,đường trung bình,candidate
+tinh-chat-duong-phan-giac-cua-tam-giac,Tính chất đường phân giác của tam giác,theorem,8,g8-b17,tính chất đường phân giác,candidate
+so-lieu-lien-tuc-va-roi-rac,Số liệu rời rạc và số liệu liên tục,concept,8,g8-b18,số liệu rời rạc; số liệu liên tục,candidate
+lua-chon-bieu-do,Lựa chọn biểu đồ biểu diễn dữ liệu,method,8,g8-b19,lựa chọn biểu đồ; biểu diễn dữ liệu,candidate
+phan-tich-so-lieu-tu-bieu-do,Phân tích số liệu từ biểu đồ,method,8,g8-b20,phân tích số liệu; phân tích số liệu thống kê; đọc và diễn giải biểu đồ,candidate
+phan-thuc-dai-so,Phân thức đại số,concept,8,g8-b21,phân thức; tử thức; mẫu thức,candidate
+hai-phan-thuc-bang-nhau,Hai phân thức bằng nhau,concept,8,g8-b21,phân thức bằng nhau,candidate
+dieu-kien-xac-dinh-cua-phan-thuc,Điều kiện xác định của phân thức,concept,8,g8-b21,giá trị của phân thức,candidate
+tinh-chat-co-ban-cua-phan-thuc,Tính chất cơ bản của phân thức đại số,property,8,g8-b22,tính chất cơ bản của phân thức,candidate
+rut-gon-phan-thuc,Rút gọn phân thức,method,8,g8-b22,rút gọn một phân thức; rút gọn phân thức đại số,candidate
+quy-dong-mau-thuc,Quy đồng mẫu thức nhiều phân thức,method,8,g8-b22,quy đồng mẫu thức; mẫu thức chung; nhân tử phụ,candidate
+cong-tru-phan-thuc,Phép cộng và phép trừ phân thức đại số,method,8,g8-b23,"cộng hai phân thức; trừ hai phân thức; cộng, trừ phân thức",candidate
+nhan-chia-phan-thuc,Phép nhân và phép chia phân thức đại số,method,8,g8-b24,nhân hai phân thức; chia hai phân thức; phân thức nghịch đảo,candidate
+phuong-trinh-mot-an,Phương trình một ẩn,concept,8,g8-b25,nghiệm của phương trình; giải phương trình,candidate
+phuong-trinh-bac-nhat-mot-an,Phương trình bậc nhất một ẩn,concept,8,g8-b25,phương trình bậc nhất; phương trình đưa được về dạng ax + b = 0,candidate
+giai-bai-toan-bang-cach-lap-phuong-trinh,Giải bài toán bằng cách lập phương trình,method,8,g8-b26,giải toán bằng cách lập phương trình; lập phương trình,candidate
+ham-so,Hàm số,concept,8,g8-b27,khái niệm hàm số; giá trị của hàm số,candidate
+mat-phang-toa-do,Mặt phẳng toạ độ,concept,8,g8-b27,mặt phẳng tọa độ; toạ độ của điểm; tọa độ của một điểm; hệ trục toạ độ; hoành độ; tung độ,candidate
+do-thi-ham-so,Đồ thị của hàm số,concept,8,g8-b27,đồ thị hàm số,candidate
+ham-so-bac-nhat,Hàm số bậc nhất,concept,8,g8-b28,,candidate
+do-thi-ham-so-bac-nhat,Đồ thị của hàm số bậc nhất,concept,8,g8-b28,đồ thị hàm số bậc nhất,candidate
+he-so-goc,Hệ số góc của đường thẳng,concept,8,g8-b29,hệ số góc,candidate
+ket-qua-thuan-loi,Kết quả thuận lợi cho một biến cố,concept,8,g8-b30,kết quả thuận lợi,candidate
+tinh-xac-suat-bang-ti-so,Tính xác suất của biến cố bằng tỉ số,formula,8,g8-b31,cách tính xác suất bằng tỉ số; công thức tính xác suất; tính xác suất bằng tỉ số; xác suất của biến cố liên quan tới phép thử,candidate
+uoc-luong-xac-suat,Ước lượng xác suất bằng xác suất thực nghiệm,property,8,g8-b32,mối liên hệ giữa xác suất thực nghiệm với xác suất,candidate
+tam-giac-dong-dang,Hai tam giác đồng dạng,concept,8,g8-b33,tam giác đồng dạng; tỉ số đồng dạng,candidate
+truong-hop-dong-dang-ccc,Trường hợp đồng dạng cạnh - cạnh - cạnh,theorem,8,g8-b34,trường hợp đồng dạng thứ nhất của tam giác; trường hợp đồng dạng thứ nhất,candidate
+truong-hop-dong-dang-cgc,Trường hợp đồng dạng cạnh - góc - cạnh,theorem,8,g8-b34,trường hợp đồng dạng thứ hai của tam giác; trường hợp đồng dạng thứ hai,candidate
+truong-hop-dong-dang-gg,Trường hợp đồng dạng góc - góc,theorem,8,g8-b34,trường hợp đồng dạng thứ ba của tam giác; trường hợp đồng dạng thứ ba,candidate
+dinh-li-pythagore,Định lí Pythagore,theorem,8,g8-b35,định lí Py-ta-go; định lí Pitago; Pythagore; Pytago,candidate
+dinh-li-pythagore-dao,Định lí Pythagore đảo,theorem,8,g8-b35,,candidate
+truong-hop-dong-dang-tam-giac-vuong,Các trường hợp đồng dạng của hai tam giác vuông,theorem,8,g8-b36,trường hợp đồng dạng của tam giác vuông; trường hợp đồng dạng đặc biệt của hai tam giác vuông,candidate
+hinh-dong-dang,Hình đồng dạng,concept,8,g8-b37,hình đồng dạng phối cảnh; đồng dạng phối cảnh; tâm phối cảnh,candidate
+hinh-chop-tam-giac-deu,Hình chóp tam giác đều,concept,8,g8-b38,hình chóp đều; trung đoạn,candidate
+dien-tich-the-tich-hinh-chop-deu,Diện tích xung quanh và thể tích của hình chóp đều,formula,8,g8-b38,diện tích xung quanh của hình chóp tam giác đều; thể tích của hình chóp tam giác đều; diện tích xung quanh của hình chóp tứ giác đều; thể tích của hình chóp tứ giác đều; thể tích hình chóp tam giác đều; thể tích hình chóp tứ giác đều; diện tích xung quanh và thể tích của hình chóp tam giác đều; diện tích xung quanh và thể tích của hình chóp tứ giác đều,candidate
+hinh-chop-tu-giac-deu,Hình chóp tứ giác đều,concept,8,g8-b39,,candidate
+phuong-trinh-bac-nhat-hai-an,Phương trình bậc nhất hai ẩn,concept,9,g9-b01,,candidate
+he-phuong-trinh-bac-nhat-hai-an,Hệ hai phương trình bậc nhất hai ẩn,concept,9,g9-b01,hệ phương trình; hệ phương trình bậc nhất hai ẩn; nghiệm của hệ phương trình,candidate
+phuong-phap-the,Phương pháp thế,method,9,g9-b02,giải hệ phương trình bằng phương pháp thế,candidate
+phuong-phap-cong-dai-so,Phương pháp cộng đại số,method,9,g9-b02,giải hệ phương trình bằng phương pháp cộng đại số,candidate
+giai-bai-toan-bang-cach-lap-he-phuong-trinh,Giải bài toán bằng cách lập hệ phương trình,method,9,g9-b03,lập hệ phương trình,candidate
+phuong-trinh-tich,Phương trình tích,concept,9,g9-b04,,candidate
+phuong-trinh-chua-an-o-mau,Phương trình chứa ẩn ở mẫu,concept,9,g9-b04,điều kiện xác định của phương trình; điều kiện xác định của một phương trình,candidate
+bat-dang-thuc,Bất đẳng thức,concept,9,g9-b05,hai bất đẳng thức cùng chiều; bất đẳng thức cùng chiều; bất đẳng thức ngược chiều,candidate
+tinh-chat-bat-dang-thuc,Tính chất của bất đẳng thức,property,9,g9-b05,tính chất bắc cầu; liên hệ giữa thứ tự và phép cộng; liên hệ giữa thứ tự và phép nhân,candidate
+bat-phuong-trinh-bac-nhat-mot-an,Bất phương trình bậc nhất một ẩn,concept,9,g9-b06,bất phương trình; nghiệm của bất phương trình; giải bất phương trình,candidate
+can-bac-hai,Căn bậc hai,concept,9,g9-b07,tính chất của căn bậc hai,candidate
+can-thuc-bac-hai,Căn thức bậc hai,concept,9,g9-b07,biểu thức lấy căn; điều kiện xác định của căn thức bậc hai; điều kiện xác định của căn thức,candidate
+khai-can-tich,Khai căn bậc hai với phép nhân,formula,9,g9-b08,khai căn bậc hai và phép nhân; khai căn bậc hai của một tích; khai căn một tích; liên hệ giữa phép khai căn bậc hai và phép nhân,candidate
+khai-can-thuong,Khai căn bậc hai với phép chia,formula,9,g9-b08,khai căn bậc hai và phép chia; khai căn bậc hai của một thương; khai căn một thương; liên hệ giữa phép khai căn bậc hai và phép chia,candidate
+dua-thua-so-ra-ngoai-vao-trong-dau-can,Đưa thừa số ra ngoài hoặc vào trong dấu căn,method,9,g9-b09,đưa thừa số ra ngoài dấu căn; đưa thừa số vào trong dấu căn; đưa một thừa số vào trong dấu căn,candidate
+truc-can-thuc-o-mau,Trục căn thức ở mẫu,method,9,g9-b09,biểu thức liên hợp,candidate
+rut-gon-bieu-thuc-chua-can,Rút gọn biểu thức chứa căn thức bậc hai,method,9,g9-b09,rút gọn biểu thức chứa căn,candidate
+can-bac-ba,Căn bậc ba,concept,9,g9-b10,,candidate
+can-thuc-bac-ba,Căn thức bậc ba,concept,9,g9-b10,,candidate
+ti-so-luong-giac,Tỉ số lượng giác của góc nhọn,concept,9,g9-b11,tỉ số lượng giác; sin; côsin; tang; côtang,candidate
+ti-so-luong-giac-cua-hai-goc-phu-nhau,Tỉ số lượng giác của hai góc phụ nhau,theorem,9,g9-b11,,candidate
+he-thuc-canh-va-goc-trong-tam-giac-vuong,Hệ thức giữa cạnh và góc trong tam giác vuông,formula,9,g9-b12,hệ thức giữa cạnh huyền và cạnh góc vuông; hệ thức giữa hai cạnh góc vuông,candidate
+giai-tam-giac-vuong,Giải tam giác vuông,method,9,g9-b12,,candidate
+duong-tron,Đường tròn,concept,9,g9-b13,tâm của đường tròn; bán kính,candidate
+tinh-doi-xung-cua-duong-tron,Tính đối xứng của đường tròn,property,9,g9-b13,tâm và trục đối xứng của đường tròn,candidate
+day-va-duong-kinh,Dây và đường kính của đường tròn,concept,9,g9-b14,dây cung; đường kính; quan hệ giữa dây và đường kính,candidate
+goc-o-tam,Góc ở tâm,concept,9,g9-b14,cung bị chắn; cung nhỏ; cung lớn; nửa đường tròn,candidate
+so-do-cung,Số đo cung,concept,9,g9-b14,số đo của cung; số đo của một cung; sđ,candidate
+do-dai-cung-tron,Độ dài của cung tròn,formula,9,g9-b15,độ dài cung tròn; công thức tính độ dài của cung tròn,candidate
+hinh-quat-tron-va-hinh-vanh-khuyen,Hình quạt tròn và hình vành khuyên,concept,9,g9-b15,hình quạt tròn; hình vành khuyên; diện tích hình quạt tròn; diện tích hình vành khuyên; hình vành khăn,candidate
+vi-tri-tuong-doi-duong-thang-va-duong-tron,Vị trí tương đối của đường thẳng và đường tròn,concept,9,g9-b16,,candidate
+tiep-tuyen-cua-duong-tron,Tiếp tuyến của đường tròn,concept,9,g9-b16,tiếp tuyến; dấu hiệu nhận biết tiếp tuyến; dấu hiệu nhận biết tiếp tuyến của đường tròn,candidate
+hai-tiep-tuyen-cat-nhau,Tính chất của hai tiếp tuyến cắt nhau,theorem,9,g9-b16,hai tiếp tuyến cắt nhau,candidate
+vi-tri-tuong-doi-cua-hai-duong-tron,Vị trí tương đối của hai đường tròn,concept,9,g9-b17,hai đường tròn cắt nhau; hai đường tròn tiếp xúc nhau; hai đường tròn không giao nhau; tiếp xúc ngoài; tiếp xúc trong; đường nối tâm,candidate
+ham-so-bac-hai,Hàm số y = ax² (a ≠ 0),concept,9,g9-b18,hàm số $y=ax^2$,candidate
+do-thi-ham-so-bac-hai,Đồ thị của hàm số y = ax² (a ≠ 0),concept,9,g9-b18,đồ thị của hàm số $y=ax^2$; đồ thị hàm số $y=ax^2$; parabol,candidate
+phuong-trinh-bac-hai,Phương trình bậc hai một ẩn,concept,9,g9-b19,phương trình bậc hai,candidate
+cong-thuc-nghiem,Công thức nghiệm của phương trình bậc hai,formula,9,g9-b19,công thức nghiệm; biệt thức; công thức nghiệm thu gọn; delta,candidate
+dinh-li-viete,Định lí Viète,theorem,9,g9-b20,Viète; hệ thức Viète; định lí Vi-ét; Vi-ét; tính nhẩm nghiệm; tìm hai số khi biết tổng và tích của chúng,candidate
+bang-tan-so,Tần số và bảng tần số,concept,9,g9-b22,tần số; bảng tần số,candidate
+bieu-do-tan-so,Biểu đồ tần số,concept,9,g9-b22,,candidate
+tan-so-tuong-doi,Tần số tương đối và bảng tần số tương đối,concept,9,g9-b23,tần số tương đối; bảng tần số tương đối,candidate
+bieu-do-tan-so-tuong-doi,Biểu đồ tần số tương đối,concept,9,g9-b23,,candidate
+bang-tan-so-ghep-nhom,Bảng tần số ghép nhóm,concept,9,g9-b24,bảng tần số tương đối ghép nhóm; ghép nhóm; tần số ghép nhóm; tần số tương đối ghép nhóm,candidate
+bieu-do-tan-so-tuong-doi-ghep-nhom,Biểu đồ tần số tương đối ghép nhóm,concept,9,g9-b24,,candidate
+phep-thu-va-khong-gian-mau,Phép thử ngẫu nhiên và không gian mẫu,concept,9,g9-b25,phép thử ngẫu nhiên; không gian mẫu; phép thử,candidate
+goc-noi-tiep,Góc nội tiếp,concept,9,g9-b27,số đo của góc nội tiếp,candidate
+duong-tron-ngoai-tiep-tam-giac,Đường tròn ngoại tiếp tam giác,concept,9,g9-b28,đường tròn ngoại tiếp; đường tròn ngoại tiếp một tam giác; tam giác nội tiếp,candidate
+duong-tron-noi-tiep-tam-giac,Đường tròn nội tiếp tam giác,concept,9,g9-b28,đường tròn nội tiếp; đường tròn nội tiếp một tam giác; tam giác ngoại tiếp,candidate
+tu-giac-noi-tiep,Tứ giác nội tiếp,concept,9,g9-b29,đường tròn ngoại tiếp tứ giác; đường tròn ngoại tiếp một tứ giác; tứ giác nội tiếp đường tròn,candidate
+da-giac-deu,Đa giác đều,concept,9,g9-b30,đa giác; đa giác lồi,candidate
+phep-quay,Phép quay,concept,9,g9-b30,phép quay giữ nguyên đa giác đều,candidate
+hinh-tru,Hình trụ,concept,9,g9-b31,đường sinh của hình trụ,candidate
+dien-tich-the-tich-hinh-tru,Diện tích xung quanh và thể tích của hình trụ,formula,9,g9-b31,diện tích xung quanh của hình trụ; thể tích của hình trụ; thể tích hình trụ,candidate
+hinh-non,Hình nón,concept,9,g9-b31,đường sinh; đường sinh của hình nón,candidate
+dien-tich-the-tich-hinh-non,Diện tích xung quanh và thể tích của hình nón,formula,9,g9-b31,diện tích xung quanh của hình nón; thể tích của hình nón; thể tích hình nón,candidate
+hinh-cau,Hình cầu và mặt cầu,concept,9,g9-b32,hình cầu; mặt cầu,candidate
+dien-tich-mat-cau-the-tich-hinh-cau,Diện tích mặt cầu và thể tích hình cầu,formula,9,g9-b32,diện tích mặt cầu; thể tích hình cầu; diện tích của mặt cầu; thể tích của hình cầu,candidate

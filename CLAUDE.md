@@ -18,9 +18,9 @@ Context for AI coding sessions on **vimath-hybrid-rag**. Detailed docs (Vietname
 6. **Budget**: every LLM call goes through `generation/llm.py` (disk cache + `CostTracker` hard cap). OCR: `gpt-6-luna`; dev: Gemini Flash free tier (20 requests/day); final and judge models are TBD in `configs/models.yaml`.
 
 ## Layout
-- `src/vimath_rag/`: `ingest/` (convert -> normalize -> chunk), `retrievers/` (bm25, dense, graph, hybrid, reranker), `kg/` (schema, extract, build), `generation/` (prompts, llm), `eval/` (retrieval/generation metrics, tracking), `schemas.py` (data contracts), `config.py`, `api.py` (`answer`, `retrieve`).
+- `src/vimath_rag/`: `ingest/` (convert -> normalize -> chunk), `retrievers/` (bm25, dense, graph, hybrid, reranker), `kg/` (schema, linking, build), `generation/` (prompts, llm), `eval/` (retrieval/generation metrics, tracking), `schemas.py` (data contracts), `config.py`, `api.py` (`answer`, `retrieve`).
 - `scripts/`: build_corpus, build_index, build_kg, run_eval, check_golden, search, export_schemas, ocr_spike. `app/gradio_app.py`: local single-turn demo.
-- Committed data: `data/golden_set/` (questions + ids), `data/kg/` (`schema.yaml` is the KG source of truth).
+- Committed data: `data/golden_set/` (questions + ids), `data/kg/` (`schema.yaml` is the KG schema; edit `curated/*.csv`, never `derived/` or `graph.json`).
 
 ## Conventions
 - Python 3.12 (`.python-version`), `requires-python >= 3.11`; uv manages the env and `uv.lock` (committed).
@@ -43,7 +43,7 @@ uv run pre-commit install                                   # once per clone
 uv run python scripts/build_corpus.py --stage convert|chunk --books g6v1 [--max-usd 0.5]
 uv run python scripts/search.py "số nguyên tố là gì" --grade 6   # find chunk ids
 uv run python scripts/build_index.py --retriever bm25   # dense|all on Colab
-uv run python scripts/build_kg.py --validate data/kg/example_graph.json
+uv run python scripts/build_kg.py [--derive]             # CSV -> data/kg/graph.json + review sheet
 uv run python scripts/check_golden.py                      # ids, balance, review sheet
 uv run python scripts/run_eval.py --methods bm25 dense --split dev
 uv run python app/gradio_app.py

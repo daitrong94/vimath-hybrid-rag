@@ -14,7 +14,7 @@ flowchart TB
     CHUNK --> CH[("chunks.jsonl")]
     CH --> IDX1[("BM25 index")]
     CH --> IDX2[("FAISS index<br/>bge-m3")]
-    SEED["Chương trình GDPT 2018<br/>+ mục lục SGK"] --> KGB["kg build<br/>LLM gợi ý + hiệu đính"]
+    SEED["Khái niệm + quan hệ<br/>LLM soạn nháp, người duyệt"] --> KGB["kg build<br/>+ kiểm tra lược đồ"]
     CH --> KGB
     KGB --> KG[("graph.json<br/>NetworkX")]
   end
@@ -56,8 +56,8 @@ Hai giai đoạn:
 | `retrievers.hybrid` | RRF nhiều bộ truy hồi + rerank tùy chọn | thư viện chuẩn |
 | `retrievers.reranker` | Cross-encoder bge-reranker-v2-m3 | sentence-transformers |
 | `kg.schema` | Nạp `data/kg/schema.yaml`; kiểm tra kiểu nút/cạnh, DAG tiên quyết, tính đơn điệu theo lớp | NetworkX, PyYAML |
-| `kg.extract` | LLM gợi ý khái niệm/quan hệ ứng viên theo từng bài → CSV để hiệu đính | `generation.llm` |
-| `kg.build` | CSV đã hiệu đính → đồ thị NetworkX → `data/kg/graph.json`; liên kết khái niệm ↔ chunk | NetworkX |
+| `kg.linking` | Tìm khái niệm được nhắc tới trong văn bản (khớp cụm dài nhất); liên kết chunk ↔ khái niệm | `retrievers.bm25` (tách âm tiết) |
+| `kg.build` | CSV → đồ thị NetworkX → `data/kg/graph.json`; suy ra bài và bài sử dụng khái niệm từ corpus; file duyệt | NetworkX |
 | `generation.prompts` | Prompt tiếng Việt cho chế độ trả lời / gợi ý / closed-book; định dạng ngữ cảnh và trích dẫn | thư viện chuẩn |
 | `generation.llm` | Giao diện LLM chung (Gemini / OpenAI / Anthropic / Ollama), cache trên đĩa | SDK tương ứng (extra `llm`) |
 | `eval.retrieval_metrics` | Hit@k, Recall@k, MRR@k, nDCG@k, Unit-Hit@k, Out-of-grade@k | thư viện chuẩn |
@@ -73,7 +73,7 @@ Hai giai đoạn:
 | Markdown + mốc trang | `data/processed/md/{book_id}.md`, `{book_id}.manifest.json` | `build_corpus --stage convert` | chunker | ❌ |
 | Chunk | `data/processed/chunks/chunks.jsonl` | `build_corpus --stage chunk` | chỉ mục, KG, đánh giá, API | ❌ |
 | Chỉ mục BM25 / FAISS | `data/processed/indexes/{bm25,dense}/` | `build_index` | retrievers | ❌ |
-| Đồ thị kiến thức | `data/kg/graph.json` (nguồn: `data/kg/curated/*.csv`) | `build_kg` | graph retriever | ✅ chỉ cấu trúc |
+| Đồ thị kiến thức | `data/kg/graph.json` (nguồn: `data/kg/curated/*.csv`, `data/kg/derived/*.csv`) | `build_kg` | graph retriever | ✅ chỉ cấu trúc |
 | Golden set | `data/golden_set/golden_v1.jsonl` | gán nhãn thủ công | đánh giá | ✅ câu hỏi + id |
 | Kết quả từng câu | `results/runs/{run_id}/` | `run_eval` | phân tích lỗi | ❌ chứa văn bản SGK |
 | Bảng / biểu đồ tổng hợp | `results/tables/`, `results/plots/` | `run_eval` | README, báo cáo | ✅ |

@@ -102,7 +102,7 @@ Thí nghiệm và độ đo cho từng câu hỏi: [EVALUATION.md](EVALUATION.md
 |---|---|---|
 | PDF là bản scan, hoặc lớp văn bản lỗi font (TCVN3/VNI) | OCR chậm, sai dấu tiếng Việt | Kiểm tra PDF ngay tuần 1; thử OCR trên trang mẫu trước khi chạy toàn bộ |
 | OCR sai công thức (LaTeX) | Truy hồi và câu trả lời sai | So sánh Marker và MinerU trên trang mẫu; kiểm tra thủ công các bài có trong golden set |
-| Xây dựng đồ thị kiến thức tốn công | Trễ phần Graph-RAG | Khởi tạo từ Chương trình GDPT 2018 + mục lục SGK; LLM gợi ý ứng viên, người hiệu đính; ưu tiên khái niệm có trong golden set |
+| Xây dựng đồ thị kiến thức tốn công | Trễ phần Graph-RAG | Khởi tạo từ mục lục và khung khái niệm của SGK; LLM soạn nháp, người hiệu đính; ưu tiên khái niệm có trong golden set |
 | Gán nhãn golden set tốn thời gian | Thiếu dữ liệu đánh giá | Bắt đầu từ tuần 1, đạt ≥ 32 câu trước mốc MVR; có công cụ tìm kiếm hỗ trợ gán nhãn |
 | Vượt ngân sách API | Không chạy được đánh giá cuối | Cache phản hồi LLM, dùng free tier khi phát triển, giới hạn chi phí cứng trong code, đánh giá sinh trên một tập con phương pháp |
 | Thiên lệch khi gán nhãn (chỉ tìm gold bằng một phương pháp) | Kết quả ưu ái phương pháp đó | Tìm gold bằng nhiều cách (BM25 + dense + duyệt theo bài); viết câu hỏi bằng lời của học sinh |

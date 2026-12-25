@@ -33,7 +33,7 @@ flowchart LR
   F --> R --> L --> A
 ```
 
-Phía offline: PDF SGK → OCR (mô hình đọc ảnh) → chunk theo bài/mục kèm metadata → chỉ mục BM25/FAISS; đồ thị kiến thức xây từ Chương trình GDPT 2018 và mục lục SGK (LLM gợi ý, người hiệu đính). Chi tiết: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Phía offline: PDF SGK → OCR (mô hình đọc ảnh) → chunk theo bài/mục kèm metadata → chỉ mục BM25/FAISS; đồ thị kiến thức xây từ mục lục và khung khái niệm của SGK (LLM soạn nháp, người hiệu đính). Chi tiết: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Bắt đầu nhanh
 

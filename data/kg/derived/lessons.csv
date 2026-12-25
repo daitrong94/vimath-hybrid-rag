@@ -1,0 +1,152 @@
+id,grade,volume,number,title,chapter,chapter_title
+g6-b01,6,1,1,Tập hợp,1,TẬP HỢP CÁC SỐ TỰ NHIÊN
+g6-b02,6,1,2,Cách ghi số tự nhiên,1,TẬP HỢP CÁC SỐ TỰ NHIÊN
+g6-b03,6,1,3,Thứ tự trong tập hợp các số tự nhiên,1,TẬP HỢP CÁC SỐ TỰ NHIÊN
+g6-b04,6,1,4,Phép cộng và phép trừ số tự nhiên,1,TẬP HỢP CÁC SỐ TỰ NHIÊN
+g6-b05,6,1,5,Phép nhân và phép chia số tự nhiên,1,TẬP HỢP CÁC SỐ TỰ NHIÊN
+g6-b06,6,1,6,Luỹ thừa với số mũ tự nhiên,1,TẬP HỢP CÁC SỐ TỰ NHIÊN
+g6-b07,6,1,7,Thứ tự thực hiện các phép tính,1,TẬP HỢP CÁC SỐ TỰ NHIÊN
+g6-b08,6,1,8,Quan hệ chia hết và tính chất,2,TÍNH CHIA HẾT TRONG TẬP HỢP CÁC SỐ TỰ NHIÊN
+g6-b09,6,1,9,Dấu hiệu chia hết,2,TÍNH CHIA HẾT TRONG TẬP HỢP CÁC SỐ TỰ NHIÊN
+g6-b10,6,1,10,Số nguyên tố,2,TÍNH CHIA HẾT TRONG TẬP HỢP CÁC SỐ TỰ NHIÊN
+g6-b11,6,1,11,Ước chung. Ước chung lớn nhất,2,TÍNH CHIA HẾT TRONG TẬP HỢP CÁC SỐ TỰ NHIÊN
+g6-b12,6,1,12,Bội chung. Bội chung nhỏ nhất,2,TÍNH CHIA HẾT TRONG TẬP HỢP CÁC SỐ TỰ NHIÊN
+g6-b13,6,1,13,Tập hợp các số nguyên,3,SỐ NGUYÊN
+g6-b14,6,1,14,Phép cộng và phép trừ số nguyên,3,SỐ NGUYÊN
+g6-b15,6,1,15,Quy tắc dấu ngoặc,3,SỐ NGUYÊN
+g6-b16,6,1,16,Phép nhân số nguyên,3,SỐ NGUYÊN
+g6-b17,6,1,17,Phép chia hết. Ước và bội của một số nguyên,3,SỐ NGUYÊN
+g6-b18,6,1,18,Hình tam giác đều. Hình vuông. Hình lục giác đều,4,MỘT SỐ HÌNH PHẲNG TRONG THỰC TIỄN
+g6-b19,6,1,19,Hình chữ nhật. Hình thoi. Hình bình hành. Hình thang cân,4,MỘT SỐ HÌNH PHẲNG TRONG THỰC TIỄN
+g6-b20,6,1,20,Chu vi và diện tích của một số tứ giác đã học,4,MỘT SỐ HÌNH PHẲNG TRONG THỰC TIỄN
+g6-b21,6,1,21,Hình có trục đối xứng,5,TÍNH ĐỐI XỨNG CỦA HÌNH PHẲNG TRONG TỰ NHIÊN
+g6-b22,6,1,22,Hình có tâm đối xứng,5,TÍNH ĐỐI XỨNG CỦA HÌNH PHẲNG TRONG TỰ NHIÊN
+g6-b23,6,2,23,Mở rộng khái niệm phân số. Phân số bằng nhau,6,PHÂN SỐ
+g6-b24,6,2,24,So sánh phân số. Hỗn số dương,6,PHÂN SỐ
+g6-b25,6,2,25,Phép cộng và phép trừ phân số,6,PHÂN SỐ
+g6-b26,6,2,26,Phép nhân và phép chia phân số,6,PHÂN SỐ
+g6-b27,6,2,27,Hai bài toán về phân số,6,PHÂN SỐ
+g6-b28,6,2,28,Số thập phân,7,SỐ THẬP PHÂN
+g6-b29,6,2,29,Tính toán với số thập phân,7,SỐ THẬP PHÂN
+g6-b30,6,2,30,Làm tròn và ước lượng,7,SỐ THẬP PHÂN
+g6-b31,6,2,31,Một số bài toán về tỉ số và tỉ số phần trăm,7,SỐ THẬP PHÂN
+g6-b32,6,2,32,Điểm và đường thẳng,8,NHỮNG HÌNH HÌNH HỌC CƠ BẢN
+g6-b33,6,2,33,Điểm nằm giữa hai điểm. Tia,8,NHỮNG HÌNH HÌNH HỌC CƠ BẢN
+g6-b34,6,2,34,Đoạn thẳng. Độ dài đoạn thẳng,8,NHỮNG HÌNH HÌNH HỌC CƠ BẢN
+g6-b35,6,2,35,Trung điểm của đoạn thẳng,8,NHỮNG HÌNH HÌNH HỌC CƠ BẢN
+g6-b36,6,2,36,Góc,8,NHỮNG HÌNH HÌNH HỌC CƠ BẢN
+g6-b37,6,2,37,Số đo góc,8,NHỮNG HÌNH HÌNH HỌC CƠ BẢN
+g6-b38,6,2,38,Dữ liệu và thu thập dữ liệu,9,DỮ LIỆU VÀ XÁC SUẤT THỰC NGHIỆM
+g6-b39,6,2,39,Bảng thống kê và biểu đồ tranh,9,DỮ LIỆU VÀ XÁC SUẤT THỰC NGHIỆM
+g6-b40,6,2,40,Biểu đồ cột,9,DỮ LIỆU VÀ XÁC SUẤT THỰC NGHIỆM
+g6-b41,6,2,41,Biểu đồ cột kép,9,DỮ LIỆU VÀ XÁC SUẤT THỰC NGHIỆM
+g6-b42,6,2,42,"Kết quả có thể và sự kiện trong trò chơi, thí nghiệm",9,DỮ LIỆU VÀ XÁC SUẤT THỰC NGHIỆM
+g6-b43,6,2,43,Xác suất thực nghiệm,9,DỮ LIỆU VÀ XÁC SUẤT THỰC NGHIỆM
+g7-b01,7,1,1,Tập hợp các số hữu tỉ,1,SỐ HỮU TỈ
+g7-b02,7,1,2,"Cộng, trừ, nhân, chia số hữu tỉ",1,SỐ HỮU TỈ
+g7-b03,7,1,3,Luỹ thừa với số mũ tự nhiên của một số hữu tỉ,1,SỐ HỮU TỈ
+g7-b04,7,1,4,Thứ tự thực hiện các phép tính. Quy tắc chuyển vế,1,SỐ HỮU TỈ
+g7-b05,7,1,5,Làm quen với số thập phân vô hạn tuần hoàn,2,SỐ THỰC
+g7-b06,7,1,6,Số vô tỉ. Căn bậc hai số học,2,SỐ THỰC
+g7-b07,7,1,7,Tập hợp các số thực,2,SỐ THỰC
+g7-b08,7,1,8,Góc ở vị trí đặc biệt. Tia phân giác của một góc,3,GÓC VÀ ĐƯỜNG THẲNG SONG SONG
+g7-b09,7,1,9,Hai đường thẳng song song và dấu hiệu nhận biết,3,GÓC VÀ ĐƯỜNG THẲNG SONG SONG
+g7-b10,7,1,10,Tiên đề Euclid. Tính chất của hai đường thẳng song song,3,GÓC VÀ ĐƯỜNG THẲNG SONG SONG
+g7-b11,7,1,11,Định lí và chứng minh định lí,3,GÓC VÀ ĐƯỜNG THẲNG SONG SONG
+g7-b12,7,1,12,Tổng các góc trong một tam giác,4,TAM GIÁC BẰNG NHAU
+g7-b13,7,1,13,Hai tam giác bằng nhau. Trường hợp bằng nhau thứ nhất của tam giác,4,TAM GIÁC BẰNG NHAU
+g7-b14,7,1,14,Trường hợp bằng nhau thứ hai và thứ ba của tam giác,4,TAM GIÁC BẰNG NHAU
+g7-b15,7,1,15,Các trường hợp bằng nhau của tam giác vuông,4,TAM GIÁC BẰNG NHAU
+g7-b16,7,1,16,Tam giác cân. Đường trung trực của đoạn thẳng,4,TAM GIÁC BẰNG NHAU
+g7-b17,7,1,17,Thu thập và phân loại dữ liệu,5,THU THẬP VÀ BIỂU DIỄN DỮ LIỆU
+g7-b18,7,1,18,Biểu đồ hình quạt tròn,5,THU THẬP VÀ BIỂU DIỄN DỮ LIỆU
+g7-b19,7,1,19,Biểu đồ đoạn thẳng,5,THU THẬP VÀ BIỂU DIỄN DỮ LIỆU
+g7-b20,7,2,20,Tỉ lệ thức,6,TỈ LỆ THỨC VÀ ĐẠI LƯỢNG TỈ LỆ
+g7-b21,7,2,21,Tính chất của dãy tỉ số bằng nhau,6,TỈ LỆ THỨC VÀ ĐẠI LƯỢNG TỈ LỆ
+g7-b22,7,2,22,Đại lượng tỉ lệ thuận,6,TỈ LỆ THỨC VÀ ĐẠI LƯỢNG TỈ LỆ
+g7-b23,7,2,23,Đại lượng tỉ lệ nghịch,6,TỈ LỆ THỨC VÀ ĐẠI LƯỢNG TỈ LỆ
+g7-b24,7,2,24,Biểu thức đại số,7,BIỂU THỨC ĐẠI SỐ VÀ ĐA THỨC MỘT BIẾN
+g7-b25,7,2,25,Đa thức một biến,7,BIỂU THỨC ĐẠI SỐ VÀ ĐA THỨC MỘT BIẾN
+g7-b26,7,2,26,Phép cộng và phép trừ đa thức một biến,7,BIỂU THỨC ĐẠI SỐ VÀ ĐA THỨC MỘT BIẾN
+g7-b27,7,2,27,Phép nhân đa thức một biến,7,BIỂU THỨC ĐẠI SỐ VÀ ĐA THỨC MỘT BIẾN
+g7-b28,7,2,28,Phép chia đa thức một biến,7,BIỂU THỨC ĐẠI SỐ VÀ ĐA THỨC MỘT BIẾN
+g7-b29,7,2,29,Làm quen với biến cố,8,LÀM QUEN VỚI BIẾN CỐ VÀ XÁC SUẤT CỦA BIẾN CỐ
+g7-b30,7,2,30,Làm quen với xác suất của biến cố,8,LÀM QUEN VỚI BIẾN CỐ VÀ XÁC SUẤT CỦA BIẾN CỐ
+g7-b31,7,2,31,Quan hệ giữa góc và cạnh đối diện trong một tam giác,9,QUAN HỆ GIỮA CÁC YẾU TỐ TRONG MỘT TAM GIÁC
+g7-b32,7,2,32,Quan hệ giữa đường vuông góc và đường xiên,9,QUAN HỆ GIỮA CÁC YẾU TỐ TRONG MỘT TAM GIÁC
+g7-b33,7,2,33,Quan hệ giữa ba cạnh của một tam giác,9,QUAN HỆ GIỮA CÁC YẾU TỐ TRONG MỘT TAM GIÁC
+g7-b34,7,2,34,"Sự đồng quy của ba đường trung tuyến, ba đường phân giác trong một tam giác",9,QUAN HỆ GIỮA CÁC YẾU TỐ TRONG MỘT TAM GIÁC
+g7-b35,7,2,35,"Sự đồng quy của ba đường trung trực, ba đường cao trong một tam giác",9,QUAN HỆ GIỮA CÁC YẾU TỐ TRONG MỘT TAM GIÁC
+g7-b36,7,2,36,Hình hộp chữ nhật và hình lập phương,10,MỘT SỐ HÌNH KHỐI TRONG THỰC TIỄN
+g7-b37,7,2,37,Hình lăng trụ đứng tam giác và hình lăng trụ đứng tứ giác,10,MỘT SỐ HÌNH KHỐI TRONG THỰC TIỄN
+g8-b01,8,1,1,Đơn thức,1,ĐA THỨC
+g8-b02,8,1,2,Đa thức,1,ĐA THỨC
+g8-b03,8,1,3,Phép cộng và phép trừ đa thức,1,ĐA THỨC
+g8-b04,8,1,4,Phép nhân đa thức,1,ĐA THỨC
+g8-b05,8,1,5,Phép chia đa thức cho đơn thức,1,ĐA THỨC
+g8-b06,8,1,6,Hiệu hai bình phương. Bình phương của một tổng hay một hiệu,2,HẰNG ĐẲNG THỨC ĐÁNG NHỚ VÀ ỨNG DỤNG
+g8-b07,8,1,7,Lập phương của một tổng. Lập phương của một hiệu,2,HẰNG ĐẲNG THỨC ĐÁNG NHỚ VÀ ỨNG DỤNG
+g8-b08,8,1,8,Tổng và hiệu hai lập phương,2,HẰNG ĐẲNG THỨC ĐÁNG NHỚ VÀ ỨNG DỤNG
+g8-b09,8,1,9,Phân tích đa thức thành nhân tử,2,HẰNG ĐẲNG THỨC ĐÁNG NHỚ VÀ ỨNG DỤNG
+g8-b10,8,1,10,Tứ giác,3,TỨ GIÁC
+g8-b11,8,1,11,Hình thang cân,3,TỨ GIÁC
+g8-b12,8,1,12,Hình bình hành,3,TỨ GIÁC
+g8-b13,8,1,13,Hình chữ nhật,3,TỨ GIÁC
+g8-b14,8,1,14,Hình thoi và hình vuông,3,TỨ GIÁC
+g8-b15,8,1,15,Định lí Thalès trong tam giác,4,ĐỊNH LÍ THALÈS
+g8-b16,8,1,16,Đường trung bình của tam giác,4,ĐỊNH LÍ THALÈS
+g8-b17,8,1,17,Tính chất đường phân giác của tam giác,4,ĐỊNH LÍ THALÈS
+g8-b18,8,1,18,Thu thập và phân loại dữ liệu,5,DỮ LIỆU VÀ BIỂU ĐỒ
+g8-b19,8,1,19,"Biểu diễn dữ liệu bằng bảng, biểu đồ",5,DỮ LIỆU VÀ BIỂU ĐỒ
+g8-b20,8,1,20,Phân tích số liệu thống kê dựa vào biểu đồ,5,DỮ LIỆU VÀ BIỂU ĐỒ
+g8-b21,8,2,21,Phân thức đại số,6,PHÂN THỨC ĐẠI SỐ
+g8-b22,8,2,22,Tính chất cơ bản của phân thức đại số,6,PHÂN THỨC ĐẠI SỐ
+g8-b23,8,2,23,Phép cộng và phép trừ phân thức đại số,6,PHÂN THỨC ĐẠI SỐ
+g8-b24,8,2,24,Phép nhân và phép chia phân thức đại số,6,PHÂN THỨC ĐẠI SỐ
+g8-b25,8,2,25,Phương trình bậc nhất một ẩn,7,PHƯƠNG TRÌNH BẬC NHẤT VÀ HÀM SỐ BẬC NHẤT
+g8-b26,8,2,26,Giải bài toán bằng cách lập phương trình,7,PHƯƠNG TRÌNH BẬC NHẤT VÀ HÀM SỐ BẬC NHẤT
+g8-b27,8,2,27,Khái niệm hàm số và đồ thị của hàm số,7,PHƯƠNG TRÌNH BẬC NHẤT VÀ HÀM SỐ BẬC NHẤT
+g8-b28,8,2,28,Hàm số bậc nhất và đồ thị của hàm số bậc nhất,7,PHƯƠNG TRÌNH BẬC NHẤT VÀ HÀM SỐ BẬC NHẤT
+g8-b29,8,2,29,Hệ số góc của đường thẳng,7,PHƯƠNG TRÌNH BẬC NHẤT VÀ HÀM SỐ BẬC NHẤT
+g8-b30,8,2,30,Kết quả có thể và kết quả thuận lợi,8,MỞ ĐẦU VỀ TÍNH XÁC SUẤT CỦA BIẾN CỐ
+g8-b31,8,2,31,Cách tính xác suất của biến cố bằng tỉ số,8,MỞ ĐẦU VỀ TÍNH XÁC SUẤT CỦA BIẾN CỐ
+g8-b32,8,2,32,Mối liên hệ giữa xác suất thực nghiệm với xác suất và ứng dụng,8,MỞ ĐẦU VỀ TÍNH XÁC SUẤT CỦA BIẾN CỐ
+g8-b33,8,2,33,Hai tam giác đồng dạng,9,TAM GIÁC ĐỒNG DẠNG
+g8-b34,8,2,34,Ba trường hợp đồng dạng của hai tam giác,9,TAM GIÁC ĐỒNG DẠNG
+g8-b35,8,2,35,Định lí Pythagore và ứng dụng,9,TAM GIÁC ĐỒNG DẠNG
+g8-b36,8,2,36,Các trường hợp đồng dạng của hai tam giác vuông,9,TAM GIÁC ĐỒNG DẠNG
+g8-b37,8,2,37,Hình đồng dạng,9,TAM GIÁC ĐỒNG DẠNG
+g8-b38,8,2,38,Hình chóp tam giác đều,10,MỘT SỐ HÌNH KHỐI TRONG THỰC TIỄN
+g8-b39,8,2,39,Hình chóp tứ giác đều,10,MỘT SỐ HÌNH KHỐI TRONG THỰC TIỄN
+g9-b01,9,1,1,Khái niệm phương trình và hệ hai phương trình bậc nhất hai ẩn,1,PHƯƠNG TRÌNH VÀ HỆ HAI PHƯƠNG TRÌNH BẬC NHẤT HAI ẨN
+g9-b02,9,1,2,Giải hệ phương trình bậc nhất hai ẩn,1,PHƯƠNG TRÌNH VÀ HỆ HAI PHƯƠNG TRÌNH BẬC NHẤT HAI ẨN
+g9-b03,9,1,3,Giải bài toán bằng cách lập hệ phương trình,1,PHƯƠNG TRÌNH VÀ HỆ HAI PHƯƠNG TRÌNH BẬC NHẤT HAI ẨN
+g9-b04,9,1,4,Phương trình quy về phương trình bậc nhất một ẩn,2,PHƯƠNG TRÌNH VÀ BẤT PHƯƠNG TRÌNH BẬC NHẤT MỘT ẨN
+g9-b05,9,1,5,Bất đẳng thức và tính chất,2,PHƯƠNG TRÌNH VÀ BẤT PHƯƠNG TRÌNH BẬC NHẤT MỘT ẨN
+g9-b06,9,1,6,Bất phương trình bậc nhất một ẩn,2,PHƯƠNG TRÌNH VÀ BẤT PHƯƠNG TRÌNH BẬC NHẤT MỘT ẨN
+g9-b07,9,1,7,Căn bậc hai và căn thức bậc hai,3,CĂN BẬC HAI VÀ CĂN BẬC BA
+g9-b08,9,1,8,Khai căn bậc hai với phép nhân và phép chia,3,CĂN BẬC HAI VÀ CĂN BẬC BA
+g9-b09,9,1,9,Biến đổi đơn giản và rút gọn biểu thức chứa căn thức bậc hai,3,CĂN BẬC HAI VÀ CĂN BẬC BA
+g9-b10,9,1,10,Căn bậc ba và căn thức bậc ba,3,CĂN BẬC HAI VÀ CĂN BẬC BA
+g9-b11,9,1,11,Tỉ số lượng giác của góc nhọn,4,HỆ THỨC LƯỢNG TRONG TAM GIÁC VUÔNG
+g9-b12,9,1,12,"Một số hệ thức giữa cạnh, góc trong tam giác vuông và ứng dụng",4,HỆ THỨC LƯỢNG TRONG TAM GIÁC VUÔNG
+g9-b13,9,1,13,Mở đầu về đường tròn,5,ĐƯỜNG TRÒN
+g9-b14,9,1,14,Cung và dây của một đường tròn,5,ĐƯỜNG TRÒN
+g9-b15,9,1,15,Độ dài của cung tròn. Diện tích hình quạt tròn và hình vành khuyên,5,ĐƯỜNG TRÒN
+g9-b16,9,1,16,Vị trí tương đối của đường thẳng và đường tròn,5,ĐƯỜNG TRÒN
+g9-b17,9,1,17,Vị trí tương đối của hai đường tròn,5,ĐƯỜNG TRÒN
+g9-b18,9,2,18,Hàm số $y=ax^2$ ($a\ne0$),6,HÀM SỐ $y=ax^2$ ($a\ne0$). PHƯƠNG TRÌNH BẬC HAI MỘT ẨN
+g9-b19,9,2,19,Phương trình bậc hai một ẩn,6,HÀM SỐ $y=ax^2$ ($a\ne0$). PHƯƠNG TRÌNH BẬC HAI MỘT ẨN
+g9-b20,9,2,20,Định lí Viète và ứng dụng,6,HÀM SỐ $y=ax^2$ ($a\ne0$). PHƯƠNG TRÌNH BẬC HAI MỘT ẨN
+g9-b21,9,2,21,Giải bài toán bằng cách lập phương trình,6,HÀM SỐ $y=ax^2$ ($a\ne0$). PHƯƠNG TRÌNH BẬC HAI MỘT ẨN
+g9-b22,9,2,22,Bảng tần số và biểu đồ tần số,7,TẦN SỐ VÀ TẦN SỐ TƯƠNG ĐỐI
+g9-b23,9,2,23,Bảng tần số tương đối và biểu đồ tần số tương đối,7,TẦN SỐ VÀ TẦN SỐ TƯƠNG ĐỐI
+g9-b24,9,2,24,"Bảng tần số, tần số tương đối ghép nhóm và biểu đồ",7,TẦN SỐ VÀ TẦN SỐ TƯƠNG ĐỐI
+g9-b25,9,2,25,Phép thử ngẫu nhiên và không gian mẫu,8,XÁC SUẤT CỦA BIẾN CỐ TRONG MỘT SỐ MÔ HÌNH XÁC SUẤT ĐƠN GIẢN
+g9-b26,9,2,26,Xác suất của biến cố liên quan tới phép thử,8,XÁC SUẤT CỦA BIẾN CỐ TRONG MỘT SỐ MÔ HÌNH XÁC SUẤT ĐƠN GIẢN
+g9-b27,9,2,27,Góc nội tiếp,9,ĐƯỜNG TRÒN NGOẠI TIẾP VÀ ĐƯỜNG TRÒN NỘI TIẾP
+g9-b28,9,2,28,Đường tròn ngoại tiếp và đường tròn nội tiếp của một tam giác,9,ĐƯỜNG TRÒN NGOẠI TIẾP VÀ ĐƯỜNG TRÒN NỘI TIẾP
+g9-b29,9,2,29,Tứ giác nội tiếp,9,ĐƯỜNG TRÒN NGOẠI TIẾP VÀ ĐƯỜNG TRÒN NỘI TIẾP
+g9-b30,9,2,30,Đa giác đều,9,ĐƯỜNG TRÒN NGOẠI TIẾP VÀ ĐƯỜNG TRÒN NỘI TIẾP
+g9-b31,9,2,31,Hình trụ và hình nón,10,MỘT SỐ HÌNH KHỐI TRONG THỰC TIỄN
+g9-b32,9,2,32,Hình cầu,10,MỘT SỐ HÌNH KHỐI TRONG THỰC TIỄN

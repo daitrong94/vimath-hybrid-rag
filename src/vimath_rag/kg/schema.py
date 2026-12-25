@@ -11,6 +11,10 @@ from typing import Any
 import networkx as nx
 import yaml
 
+from vimath_rag.schemas import GRADES
+
+MIN_GRADE = min(GRADES)  # earlier concepts come from primary school and have no lesson here
+
 
 class KGValidationError(ValueError):
     """Raised when a graph violates the KG schema."""
@@ -83,12 +87,39 @@ def _check_enums(
             errors.append(f"{where}: {attr}={attrs[attr]!r} not in {sorted(allowed)}")
 
 
+def _curriculum_errors(graph: nx.MultiDiGraph) -> list[str]:
+    errors = []
+    position: dict[str, tuple[int, int]] = {}
+    for concept, attrs in graph.nodes(data=True):
+        if attrs.get("type") != "concept" or attrs.get("kind") == "topic":
+            continue
+        lessons = [
+            v for _, v, e in graph.out_edges(concept, data=True) if e.get("role") == "introduced"
+        ]
+        grade = attrs.get("grade_introduced", 0)
+        if len(lessons) != (1 if grade >= MIN_GRADE else 0):
+            errors.append(f"node {concept!r}: grade {grade}, introduced in lessons {lessons}")
+        elif lessons:
+            lesson = graph.nodes[lessons[0]]
+            position[concept] = (lesson.get("grade", 0), lesson.get("number", 0))
+            if position[concept][0] != grade:
+                errors.append(f"node {concept!r}: grade {grade}, but introduced in {lessons[0]}")
+    for u, v, etype in graph.edges(data="type"):
+        if etype != "prerequisite_of" or u not in position or v not in position:
+            continue
+        if position[u] > position[v]:
+            errors.append(f"edge {u!r} -[{etype}]-> {v!r}: {u!r} is introduced later")
+    return errors
+
+
 def validate_graph(graph: nx.MultiDiGraph, schema: KGSchema) -> None:
     """Check node/edge types, required attributes, enums, allowed endpoint types, acyclicity,
     symmetric-edge storage and grade monotonicity. Raises :class:`KGValidationError` listing
     every violation.
 
-    TODO(M3): every concept with ``grade_introduced >= 6`` has exactly one ``introduced`` lesson.
+    Curriculum rules: a concept (other than a ``topic``) introduced in grade 6 or later has exactly
+    one ``introduced`` lesson, in that grade; a prerequisite is not introduced in a later lesson than
+    the concept that needs it.
     """
     errors: list[str] = []
 
@@ -134,5 +165,6 @@ def validate_graph(graph: nx.MultiDiGraph, schema: KGSchema) -> None:
             if both:
                 errors.append(f"{edge_spec.name}: symmetric edges stored in both directions {both}")
 
+    errors += _curriculum_errors(graph)
     if errors:
         raise KGValidationError(f"{len(errors)} KG schema violation(s):\n- " + "\n- ".join(errors))

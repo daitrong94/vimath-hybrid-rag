@@ -32,9 +32,9 @@ Bộ *Kết nối tri thức với cuộc sống* (NXB Giáo dục Việt Nam), 
 - Số bài nằm trong huy hiệu tròn "BÀI 8", không phải dòng tiêu đề; một số nhãn chỉ là biểu tượng (dấu "?" cho câu hỏi) nên OCR sẽ mất nhãn.
 - Mỗi bài mở đầu bằng khung **"KHÁI NIỆM, THUẬT NGỮ"** liệt kê khái niệm của bài (ví dụ Bài 8: Chia hết, Ước, Bội), dùng để khởi tạo đồ thị kiến thức (mục 6.4).
 
-### 1.2 Chương trình GDPT 2018 môn Toán (khởi tạo đồ thị kiến thức)
+### 1.2 Chương trình GDPT 2018 môn Toán (đối chiếu, tùy chọn)
 
-- Ban hành kèm Thông tư 32/2018/TT-BGDĐT. Phần nội dung và "yêu cầu cần đạt" của từng lớp cho biết khái niệm nào thuộc lớp nào, dùng để khởi tạo nút khái niệm và thuộc tính `grade_introduced`.
+- Ban hành kèm Thông tư 32/2018/TT-BGDĐT. Phần nội dung và "yêu cầu cần đạt" của từng lớp cho biết khái niệm nào thuộc lớp nào, có thể dùng để đối chiếu `grade_introduced` của đồ thị kiến thức. Bản nháp hiện tại lấy lớp từ SGK (mục 6.4).
 - Văn bản quy phạm pháp luật không thuộc đối tượng bảo hộ quyền tác giả (Luật Sở hữu trí tuệ, Điều 15), nên danh sách khái niệm rút ra từ đó có thể commit. *(Ghi chú để tham khảo, không phải tư vấn pháp lý.)*
 - Trạng thái: `TBD` (chưa tải).
 
@@ -249,17 +249,32 @@ Nguồn chuẩn: [`data/kg/schema.yaml`](../data/kg/schema.yaml) (mã nguồn đ
 | `part_of` | concept → concept; lesson → chapter | Thuộc về | Không có chu trình | `g6-b10 → g6-c02` |
 | `appears_in_lesson` | concept → lesson | Khái niệm xuất hiện trong bài | `role` ∈ `introduced`, `used` | `so-nguyen-to → g6-b10` (`introduced`) |
 
+Ràng buộc theo chương trình: khái niệm từ lớp 6 trở lên có đúng một bài `introduced`, cùng lớp với `grade_introduced`; khái niệm tiên quyết không được giới thiệu ở bài sau khái niệm cần nó. Khái niệm học lại ở lớp trên (ví dụ hình bình hành: lớp 6, rồi lớp 8) là **một** nút, gắn `introduced` với bài đầu tiên.
+
 ### 6.3 Định dạng file
 
-- Hiệu đính tay (commit): `data/kg/curated/lessons.csv`, `concepts.csv`, `edges.csv` (`TBD`).
-- Ứng viên do LLM gợi ý: `data/kg/candidates/*.csv` (`status: candidate`), chỉ chứa id, tên và `chunk_id` làm bằng chứng.
-- Đồ thị đã xây dựng: `data/kg/graph.json`, JSON node-link (`graph`, `nodes`, `edges`), cùng định dạng với `example_graph.json`.
+| File | Ai ghi | Nội dung |
+|---|---|---|
+| `data/kg/curated/concepts.csv` | hiệu đính tay | `id, name, kind, grade_introduced, introduced_in, aliases, status` (các tên khác cách nhau bằng `;`) |
+| `data/kg/curated/edges.csv` | hiệu đính tay | `source, type, target, status` |
+| `data/kg/derived/lessons.csv` | `build_kg.py --derive` | bài, chương (từ mục lục SGK) |
+| `data/kg/derived/usage.csv` | `build_kg.py --derive` | khái niệm được dùng ở bài khác: `concept, lesson, n_chunks` |
+| `data/kg/graph.json` | `build_kg.py` | đồ thị JSON node-link (`graph`, `nodes`, `edges`), cùng định dạng với `example_graph.json` |
+
+- `status`: `candidate` (nháp, chưa duyệt) · `accepted` · `rejected`. `configs/corpus.yaml: kg_build.statuses` chọn loại nào được đưa vào đồ thị.
+- Mọi file chỉ chứa tên và quan hệ, không có văn bản SGK. File duyệt `data/processed/kg_review.md` không commit.
 
 ### 6.4 Quy trình xây dựng
 
-1. Nút `chapter` và `lesson` từ mục lục SGK (tên bài là thông tin ngắn mang tính sự kiện).
-2. Nút `concept` và `grade_introduced` từ Chương trình GDPT 2018 (nội dung, yêu cầu cần đạt), đối chiếu với khung "KHÁI NIỆM, THUẬT NGỮ" ở đầu mỗi bài: khái niệm trong khung → cạnh `appears_in_lesson` (`role = introduced`) tới bài đó.
-3. LLM gợi ý khái niệm và quan hệ ứng viên theo từng bài (`kg.extract`) → CSV.
-4. Người hiệu đính chấp nhận, sửa hoặc xóa từng dòng → `curated/`.
-5. `scripts/build_kg.py` xây dựng đồ thị và kiểm tra bằng `kg.schema.validate_graph`: kiểu nút/cạnh hợp lệ, `prerequisite_of` và `part_of` không có chu trình, tính đơn điệu theo lớp.
-6. Ưu tiên độ phủ cho các khái niệm xuất hiện trong golden set. Quy mô đồ thị: `TBD` sau bước 2.
+1. `chapter`, `lesson`: từ mục lục SGK (tên bài là thông tin ngắn mang tính sự kiện).
+2. `concept` và quan hệ: bản nháp do Claude (LLM) soạn trong phiên làm việc, dựa trên khung "KHÁI NIỆM, THUẬT NGỮ", tiêu đề mục và khung kiến thức của từng bài. Mọi dòng ở trạng thái `candidate` cho tới khi có người duyệt.
+3. `appears_in_lesson` (`used`): suy ra tự động. Tên hoặc tên khác của khái niệm phải có trong ít nhất `usage_min_chunks` chunk của bài. Khớp cụm dài nhất ("ước chung lớn nhất" không tính là "ước"), bỏ qua khác biệt `lí/lý`, `luỹ/lũy`, và không gắn khái niệm mà bài sau mới giới thiệu.
+4. `scripts/build_kg.py` dựng đồ thị rồi kiểm tra bằng `kg.schema.validate_graph`. Hai khái niệm trùng tên là lỗi.
+5. Người hiệu đính đọc `kg_review.md`, sửa CSV và đổi `status`, chạy lại script.
+
+**Thống kê bản nháp (25/12/2026):** 39 chương, 151 bài, 280 khái niệm; cạnh: 517 `prerequisite_of`, 19 `related_to`, 158 `part_of`, 271 `introduced`, 686 `used`. **Chưa dòng nào được người duyệt** (823 dòng `candidate`).
+
+**Hạn chế:**
+
+- Golden set và KG đều do cùng một LLM soạn nháp, nên kết quả của phương pháp Graph (nhất là câu hỏi `prerequisite`) có thể cao hơn thực tế. Cần người duyệt độc lập và nêu rõ trong báo cáo.
+- Lớp của các khái niệm tiểu học (`grade_introduced` < 6) chưa đối chiếu với Chương trình GDPT 2018.

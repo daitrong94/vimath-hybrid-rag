@@ -36,7 +36,8 @@ Kế hoạch ban đầu (hạn 03/01/2027, golden set 160 câu) bị trễ kho�
 - [x] Chạy notebook trên Colab T4: mã hóa 4.247 chunk, tìm thử
 - [ ] **M2:** bảng BM25 vs. Dense đầu tiên từ dữ liệu thật
 - [ ] Hoàn thành golden set 96 câu, kiểm tra chất lượng, **đóng băng `golden_v1`**
-- [ ] KG: nút bài/chương từ mục lục, khái niệm từ khung "KHÁI NIỆM, THUẬT NGỮ"; LLM gợi ý quan hệ → hiệu đính
+- [x] KG bản nháp: bài/chương từ mục lục, khái niệm và quan hệ do LLM soạn, `scripts/build_kg.py`
+- [ ] Duyệt KG (file duyệt: `data/processed/kg_review.md`), ưu tiên quan hệ `prerequisite_of`
 
 ### 04/01 – 10/01: Hybrid, sinh câu trả lời → M4
 
