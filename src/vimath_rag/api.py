@@ -20,7 +20,7 @@ from vimath_rag.config import load_config, resolve_path
 from vimath_rag.retrievers import Retriever, get_retriever
 from vimath_rag.schemas import GRADES, AnswerResult, Chunk, RetrievedChunk, read_jsonl
 
-Method = Literal["none", "bm25", "dense", "graph", "hybrid", "hybrid_rerank"]
+Method = Literal["none", "bm25", "dense", "graph", "graph_names", "hybrid", "hybrid_rerank"]
 Mode = Literal["answer", "hint"]
 
 

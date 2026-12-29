@@ -18,6 +18,11 @@ def _key(text: str) -> tuple[str, ...]:
     return tuple(tokenize_vi(text, _TOKENIZER))
 
 
+def contains_phrase(text: str, phrase: str) -> bool:
+    """Whether ``phrase`` occurs in ``text`` on syllable boundaries, ignoring spelling variants."""
+    return f" {' '.join(_key(phrase))} " in f" {' '.join(_key(text))} "
+
+
 class ConceptMatcher:
     """Longest-match lookup of concept names and aliases on syllable boundaries.
 

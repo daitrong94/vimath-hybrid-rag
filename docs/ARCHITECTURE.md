@@ -96,7 +96,7 @@ result.model_dump()  # dict cho các module khác của Gia sư AI
 |---|---|---|---|
 | `question` | `str` | | Câu hỏi tiếng Việt |
 | `grade` | `int \| None` | `None` | Lớp của học sinh (6–9); `None` thì không lọc |
-| `method` | `"none" \| "bm25" \| "dense" \| "graph" \| "hybrid" \| "hybrid_rerank"` | `"hybrid"` | Phương pháp truy hồi; `"none"` là LLM không truy hồi (baseline, chỉ dùng với `answer`) |
+| `method` | `"none" \| "bm25" \| "dense" \| "graph" \| "graph_names" \| "hybrid" \| "hybrid_rerank"` | `"hybrid"` | Phương pháp truy hồi; `"none"` là LLM không truy hồi (baseline, chỉ dùng với `answer`) |
 | `mode` | `"answer" \| "hint"` | `"answer"` | Giải thích đầy đủ, hoặc chỉ gợi ý (không lộ đáp số) |
 | `k` | `int \| None` | theo config | Số chunk đưa vào ngữ cảnh |
 
@@ -120,11 +120,14 @@ Lược đồ đầy đủ: [`src/vimath_rag/schemas.py`](../src/vimath_rag/sche
 
 ### 5.3 Graph (đồ thị kiến thức chương trình)
 
-1. **Liên kết khái niệm:** so khớp tên và bí danh khái niệm (sau chuẩn hóa) trong câu hỏi, ưu tiên cụm dài nhất; nếu không khớp, lấy top-m khái niệm gần nhất theo embedding của tên khái niệm.
-2. **Nhận diện ý định tiên quyết:** các cụm như "trước khi", "cần biết", "cần ôn" → đi **ngược** theo cạnh `prerequisite_of`.
-3. **Lan truyền:** Personalized PageRank khởi đầu từ các khái niệm đã liên kết, trọng số theo loại cạnh; hoặc BFS tối đa 2 bước (cấu hình). Ý tưởng dùng PPR trên đồ thị tham khảo HippoRAG (Gutiérrez et al., 2024).
-4. **Khái niệm → chunk:** chunk được gắn khái niệm (`Chunk.concepts`) hoặc thuộc bài giới thiệu khái niệm (`appears_in_lesson`, `role = introduced`); nhân trọng số theo loại chunk (định nghĩa/định lí/công thức > ví dụ > giải thích > bài tập).
-5. Lọc theo lớp, trả về top-k.
+1. **Liên kết khái niệm:** so khớp tên và bí danh khái niệm trong câu hỏi (bỏ qua khác biệt chính tả `lí/lý`, `luỹ/lũy`), ưu tiên cụm dài nhất. Nếu không khớp tên nào, lấy `embedding_fallback_top_m` khái niệm gần nhất theo embedding bge-m3 của tên khái niệm.
+2. **Nhận diện ý định tiên quyết:** các cụm như "trước khi", "cần biết", "ôn lại" → đi **ngược** theo cạnh `prerequisite_of` và bỏ chính khái niệm được hỏi khỏi kết quả.
+3. **Lan truyền:** Personalized PageRank khởi đầu từ các khái niệm đã liên kết, trọng số theo loại cạnh; hoặc BFS tối đa `max_hops` bước (cấu hình). Ý tưởng dùng PPR trên đồ thị tham khảo HippoRAG (Gutiérrez et al., 2024).
+4. **Khái niệm → chunk:** mỗi chunk cộng điểm của các khái niệm nó nhắc tới, chia cho (số khái niệm)^`concept_count_penalty`; nhân trọng số loại chunk (định nghĩa/định lí/công thức > ví dụ > giải thích > bài tập) và giảm còn `other_lesson_weight` nếu chunk không thuộc bài giới thiệu khái niệm.
+5. Lọc theo lớp, trả về top-k. Câu hỏi không liên kết được khái niệm nào thì trả về rỗng.
+
+- Không cần tạo chỉ mục: đồ thị và liên kết chunk được tính khi nạp.
+- `graph` cần mô hình embedding (Colab). `graph_names` chỉ khớp theo tên, chạy được trên laptop.
 
 ### 5.4 Hybrid (RRF) và rerank
 

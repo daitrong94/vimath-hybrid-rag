@@ -27,18 +27,18 @@ dense:
 
 graph:
   kg_path: data/kg/graph.json
-  linking:
-    alias_match: true
-    embedding_fallback_top_m: 3
+  embedding_fallback_top_m: 3 # concepts linked by embedding when the question names none
   expansion: ppr # ppr (personalized PageRank) | bfs - ablation A6
   max_hops: 2
-  ppr_alpha: 0.85
+  ppr_alpha: 0.5 # share of the score passed on at each step
+  other_lesson_weight: 0.5 # chunks outside the lesson that introduces the concept
+  concept_count_penalty: 0.5 # divide by (number of concepts in the chunk) ** penalty
   edge_weights:
     prerequisite_of: 1.0
     part_of: 0.5
     related_to: 0.5
     appears_in_lesson: 1.0
-  prerequisite_cues: ["trước khi", "cần biết", "cần ôn", "kiến thức nào", "nền tảng"]
+  prerequisite_cues: ["trước khi", "gì trước", "nào trước", "cần biết", "cần ôn", "cần nhớ", "cần nắm", "ôn lại", "kiến thức nào", "kiến thức gì", "nền tảng"]
   type_weights:
     definition: 1.0
     theorem: 1.0
@@ -66,6 +66,7 @@ methods:
   bm25: { retriever: bm25 }
   dense: { retriever: dense }
   graph: { retriever: graph }
+  graph_names: { retriever: graph, embedding_fallback: false } # name matching only, no model
   hybrid: { retriever: hybrid }
   hybrid_no_graph: { retriever: hybrid, components: [bm25, dense] } # ablation A3
   hybrid_rerank: { retriever: hybrid, rerank: true }

@@ -123,6 +123,7 @@ Công thức DCG: `DCG@k = Σ_{i=1..k} (2^rel_i − 1) / log2(i + 1)`. Các giá
 | A7 | Đánh chỉ mục có/không có chunk `exercise` | Bài tập có gây nhiễu không? |
 | A8 | Câu hỏi không dấu (bỏ dấu tự động từ tập test) | Độ bền với cách gõ của học sinh |
 | A9 | Số chunk ngữ cảnh k ∈ {3, 5, 8} khi sinh | Đánh đổi faithfulness và chi phí |
+| A10 | Graph không có embedding dự phòng (`graph_names`) | Chỉ khớp tên khái niệm thì đủ đến đâu? |
 
 ## 8. Kiểm định thống kê
 

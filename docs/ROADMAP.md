@@ -41,7 +41,7 @@ Kế hoạch ban đầu (hạn 03/01/2027, golden set 160 câu) bị trễ kho�
 
 ### 04/01 – 10/01: Hybrid, sinh câu trả lời → M4
 
-- [ ] Liên kết khái niệm ↔ chunk; Graph retriever
+- [x] Liên kết khái niệm ↔ chunk; Graph retriever: code, test
 - [ ] RRF, reranker; tinh chỉnh trên dev
 - [ ] Benchmark truy hồi trên test; ablation ưu tiên: A3 (bỏ Graph), A2 (chuẩn hóa), A8 (câu hỏi không dấu)
 - [ ] Prompt, `api.answer()`; chọn mô hình `final` và `judge`; demo Gradio
